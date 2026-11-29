@@ -615,7 +615,7 @@ function syncModal(){
  <div class="addrow"><input name="newFeed" placeholder="Paste a webcal:// or https:// link" autocomplete="off"><select name="newMem" aria-label="Whose calendar">${[...S.members,{id:'all',name:'Everyone'}].map(m=>`<option value="${m.id}"${m.id==='all'?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button type="button" class="btn" data-act="addfeed">Add</button></div>
  <p class="hint">iPhone: Calendar → Calendars → ⓘ next to a calendar → Public Calendar → Share Link. Google: calendar Settings → Integrate calendar → Secret address in iCal format.</p>
  <label>Sync relay prefix (optional)<input name="relay" value="${esc(s.relay)}" placeholder="http://192.168.1.20:8080/?url=" autocomplete="off"></label>
- <p class="hint">Many calendar hosts block requests straight from a browser. A small relay on your home network fetches the feed for this screen.</p></div>
+ <p class="hint">School and iCloud calendars usually block browsers. Add the same link to the CALENDAR_FEEDS secret in the family-hub GitHub repo and the private relay fetches it every 30 minutes, encrypted. The relay prefix is only for a relay on your own network.</p></div>
  <label class="row tog"><span class="grow">Auto-refresh every 15 minutes</span><input type="checkbox" name="auto"${s.auto?' checked':''}></label>
  <p class="status" id="syncStatus">${esc(s.status)}</p>
  <div class="mact"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn" data-act="syncnow">Sync now</button><button class="btn pri">Save</button></div>`,f=>{
@@ -661,15 +661,32 @@ function parseICS(txt,member){
  }
  return out;
 }
+const normFeed=u=>String(u).trim().replace(/^webcal:\/\//i,'https://');
+async function sha256(t){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))}
+async function viaRelay(url){
+ const n=normFeed(url),id=[...await sha256('familyhub-id:'+n)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);
+ const paths=['feeds/'+id+'.enc'],gh=location.hostname.match(/^([^.]+)\.github\.io$/i),repo=location.pathname.split('/')[1];
+ if(gh&&repo)paths.push(`https://raw.githubusercontent.com/${gh[1]}/${repo}/main/feeds/${id}.enc`);
+ for(const p of paths){
+  try{const r=await fetch(p+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;
+   const raw=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));
+   const key=await crypto.subtle.importKey('raw',await sha256('familyhub-key:'+n),'AES-GCM',false,['decrypt']);
+   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12)));
+  }catch(e){}
+ }
+ throw new Error('relay');
+}
 async function syncNow(){
  const s=S.sync;if(!s.feeds.length){setStatus('Add an .ics feed first, then tap Sync now.');return}
  setStatus('Syncing…');const out=[];let ok=0,fail=0;
  for(const f of s.feeds){
-  try{let u=f.url.trim().replace(/^webcal:\/\//i,'https://');if(s.relay)u=s.relay+encodeURIComponent(u);
-   const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;out.push(...parseICS(await r.text(),f.member));ok++}catch(e){fail++}
+  let txt=null;
+  try{let u=normFeed(f.url);if(s.relay)u=s.relay+encodeURIComponent(u);const r=await fetch(u,{cache:'no-store'});if(r.ok){txt=await r.text();if(!txt.includes('BEGIN:VCALENDAR'))txt=null}}catch(e){}
+  if(!txt){try{txt=await viaRelay(f.url)}catch(e){}}
+  if(txt){out.push(...parseICS(txt,f.member));ok++}else fail++;
  }
  if(ok){S.synced=out;s.last=Date.now()}
- setStatus(ok?`Synced ${out.length} event${out.length===1?'':'s'} this week at ${tFmt.format(new Date())}${fail?` · ${fail} feed${fail>1?'s':''} failed`:''}.`:`Couldn't reach ${fail>1?'the feeds':'the feed'} — check the link, or add a sync relay.`);
+ setStatus(ok?`Synced ${out.length} event${out.length===1?'':'s'} this week at ${tFmt.format(new Date())}${fail?` · ${fail} feed${fail>1?'s':''} failed`:''}.`:`Couldn't reach ${fail>1?'the feeds':'the feed'} yet. School calendars need the private GitHub relay to have run once.`);
  save();render();
 }
 let autoT=null;
