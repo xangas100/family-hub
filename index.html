@@ -319,27 +319,9 @@ function seed(){
  const t=todayKey(),d=n=>addDays(t,n);
  return{v:1,tab:'dash',filter:null,kid:'c1',idle:true,
   members:[{id:'mum',name:'Mum'},{id:'dad',name:'Dad'},{id:'c1',name:'Leo'},{id:'c2',name:'Isla'}],
-  recurring:[
-   {id:'w1',title:'Swimming lesson',dow:1,time:'16:30',end:'17:15',member:'c2'},
-   {id:'w2',title:'Bins out',dow:1,time:'20:00',end:'',member:'dad'},
-   {id:'w3',title:'Football practice',dow:2,time:'17:00',end:'18:00',member:'c1'},
-   {id:'w4',title:'Piano lesson',dow:3,time:'16:15',end:'16:45',member:'c2'},
-   {id:'w5',title:'Yoga class',dow:3,time:'19:30',end:'20:30',member:'mum'},
-   {id:'w6',title:'Football practice',dow:4,time:'17:00',end:'18:00',member:'c1'},
-   {id:'w7',title:'Five-a-side',dow:4,time:'20:00',end:'21:00',member:'dad'},
-   {id:'w8',title:'Friday movie night',dow:5,time:'18:30',end:'',member:'all'},
-   {id:'w9',title:'Football match',dow:6,time:'10:00',end:'11:30',member:'c1'},
-   {id:'w10',title:'Ballet',dow:6,time:'11:00',end:'12:00',member:'c2'},
-   {id:'w11',title:'Sunday roast',dow:0,time:'13:30',end:'',member:'all'},
-   {id:'w12',title:'Pack school bags',dow:0,time:'18:00',end:'',member:'all'}],
+  recurring:[],
   skips:{},
-  events:[
-   {id:uid(),title:"Parents' Evening",date:d(1),time:'18:00',end:'19:30',member:'mum'},
-   {id:uid(),title:'Dentist check-up',date:d(2),time:'15:45',end:'16:15',member:'c2'},
-   {id:uid(),title:'Grandma & Grandpa visiting',date:d(3),time:'',end:'',member:'all'},
-   {id:uid(),title:'Haircut',date:d(4),time:'09:30',end:'',member:'dad'},
-   {id:uid(),title:'Bake for the school cake sale',date:d(5),time:'17:00',end:'',member:'c1'},
-   {id:uid(),title:"Sam's birthday party",date:d(6),time:'14:00',end:'16:00',member:'c2'}],
+  events:[],
   synced:[],
   chores:[
    {id:'k1',title:'Make Bed',stars:1,child:'c1'},{id:'k2',title:'Brush Teeth',stars:1,child:'c1'},
@@ -368,6 +350,13 @@ if(!S.meals)S.meals=sampleMeals(todayKey());
 if(!S.favs)S.favs=[...FAVS];
 if(!S.dinnerTime)S.dinnerTime='18:00';
 S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))});
+if(!S.samplesCleared){
+ const SAMPLE=["Parents' Evening",'Dentist check-up','Grandma & Grandpa visiting','Haircut','Bake for the school cake sale',"Sam's birthday party"];
+ S.recurring=(S.recurring||[]).filter(r=>!/^w\d+$/.test(r.id));
+ S.events=(S.events||[]).filter(e=>!SAMPLE.includes(e.title));
+ Object.keys(S.skips||{}).forEach(k=>{if(/^w\d+$/.test(k))delete S.skips[k]});
+ S.samplesCleared=true;
+}
 {const old=addDays(todayKey(),-14);Object.keys(S.meals).forEach(k=>{if(k<old)delete S.meals[k]})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const mem=id=>S.members.find(m=>m.id===id)||{id:id==='both'?'both':'all',name:id==='both'?'Both':'Everyone'};
