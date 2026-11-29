@@ -30,8 +30,8 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 input,select{user-select:text;-webkit-user-select:text}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:2px}
-.m-mum{--c:#6F9473}.m-dad{--c:#5A7896}.m-c1{--c:#C4663F}.m-c2{--c:#D3A12A}.m-all,.m-both{--c:#9A8C7C}
-:is(.m-mum,.m-dad,.m-c1,.m-c2,.m-all,.m-both){--tint:color-mix(in srgb,var(--c) 15%,var(--card));--deep:color-mix(in srgb,var(--c) 68%,var(--ink))}
+.m-mum{--c:#6F9473}.m-dad{--c:#5A7896}.m-c1{--c:#C4663F}.m-c2{--c:#D3A12A}.m-c3{--c:#8E5B9A}.m-c4{--c:#2F9C95}.m-all,.m-both{--c:#9A8C7C}
+:is(.m-mum,.m-dad,.m-c1,.m-c2,.m-c3,.m-c4,.m-all,.m-both){--tint:color-mix(in srgb,var(--c) 15%,var(--card));--deep:color-mix(in srgb,var(--c) 68%,var(--ink))}
 .i-star{color:var(--gold)}
 
 header{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:2.5rem;padding:1.1rem 2rem 1rem}
@@ -86,7 +86,7 @@ main{padding:0 2rem 1.5rem;min-height:0}
 .who{font-weight:800;font-size:.9rem;color:var(--deep);background:var(--card);padding:.3rem .8rem;border-radius:999px;white-space:nowrap}
 .none{color:var(--mute);margin:.7rem 0;font-weight:700}
 
-.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-content:start}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;align-content:start}
 .kid{border-radius:22px;background:var(--tint);padding:1rem;display:flex;flex-direction:column;gap:.7rem}
 .kh{display:flex;align-items:center;gap:.75rem}
 .kh b{font-size:1.45rem;font-weight:900}
@@ -109,7 +109,7 @@ main{padding:0 2rem 1.5rem;min-height:0}
 .bar{flex:1;height:.65rem;border-radius:99px;background:color-mix(in srgb,var(--c,var(--gold)) 22%,var(--card));overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c,var(--gold));border-radius:inherit;transition:width .45s}
 
-.kpicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1.25rem}
+.kpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-bottom:1.25rem}
 .kpick{display:flex;align-items:center;gap:.9rem;min-height:5.2rem;padding:.75rem 1.2rem;border-radius:22px;border:3px solid var(--line);background:var(--card);text-align:left}
 .kpick b{font-size:1.4rem;font-weight:900;flex:1}
 .kpick.on{border-color:var(--c);background:var(--tint)}
@@ -270,8 +270,8 @@ input.err{border-color:#C4473A}
 <div id="toast" role="status"></div>
 <script>
 {
-const KEY='familyhub.v1',TZ='Europe/London',KIDS=['c1','c2'];
-const COL={mum:'#6F9473',dad:'#5A7896',c1:'#C4663F',c2:'#D3A12A',all:'#9A8C7C'};
+const KEY='familyhub.v1',TZ='Europe/London',kids=()=>S.members.filter(m=>m.kid).map(m=>m.id);
+const COL={mum:'#6F9473',dad:'#5A7896',c1:'#C4663F',c2:'#D3A12A',c3:'#8E5B9A',c4:'#2F9C95',all:'#9A8C7C'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -367,6 +367,7 @@ if(!S||S.v!==1)S=seed();
 if(!S.meals)S.meals=sampleMeals(todayKey());
 if(!S.favs)S.favs=[...FAVS];
 if(!S.dinnerTime)S.dinnerTime='18:00';
+S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))});
 {const old=addDays(todayKey(),-14);Object.keys(S.meals).forEach(k=>{if(k<old)delete S.meals[k]})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const mem=id=>S.members.find(m=>m.id===id)||{id:id==='both'?'both':'all',name:id==='both'?'Both':'Everyone'};
@@ -420,7 +421,7 @@ function renderDash(){
   h+=`<section class="day${i?'':' today'}"><div class="dl"><b>${i===0?'Today':i===1?'Tomorrow':L.dow}</b><span>${i<2?L.short+' ':''}${L.dm}</span></div><div class="evs">${rows.map(r=>r.h).join('')}</div></section>`;
  }
  cb.innerHTML=h;cb.scrollTop=st;
- const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=KIDS.map(kidCard).join('');kb.scrollTop=ks;
+ const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=kids().map(kidCard).join('')||'<p class="none">No children yet — add one in Settings → Family.</p>';kb.scrollTop=ks;
 }
 function mealRow(k){
  const ml=S.meals[k];
@@ -494,9 +495,11 @@ function fillWeek(){
 /* ---------- reward shop ---------- */
 const when=ts=>{const d=new Date(ts),k=fmtKey.format(d),t=tFmt.format(d),td=todayKey();return k===td?'Today '+t:k===addDays(td,-1)?'Yesterday '+t:lab(k).short+' '+lab(k).dm+' '+t};
 function renderShop(){
+ if(!kids().length){$('#v-shop').innerHTML='<section class="panel"><div class="ph"><h2>Reward Shop</h2></div><div class="pb"><p class="none">Add a child in Settings → Family to start earning stars.</p></div></section>';return}
+ if(!kids().includes(S.kid))S.kid=kids()[0];
  const k=S.kid,bal=S.balances[k]||0,open=S.log.filter(l=>!l.done).length;
  $('#v-shop').innerHTML=`<section class="panel"><div class="ph"><h2>Reward Shop</h2><span class="hint" style="margin:0">Who's spending stars?</span></div><div class="pb">
- <div class="kpicks">${KIDS.map(id=>`<button class="kpick m-${id}${id===k?' on':''}" data-act="kid" data-id="${id}" aria-pressed="${id===k}"><span class="av">${esc(ini(mem(id)))}</span><b>${esc(mem(id).name)}</b><span class="bal">${STAR}<b>${S.balances[id]||0}</b></span></button>`).join('')}</div>
+ <div class="kpicks">${kids().map(id=>`<button class="kpick m-${id}${id===k?' on':''}" data-act="kid" data-id="${id}" aria-pressed="${id===k}"><span class="av">${esc(ini(mem(id)))}</span><b>${esc(mem(id).name)}</b><span class="bal">${STAR}<b>${S.balances[id]||0}</b></span></button>`).join('')}</div>
  <div class="rgrid">${S.rewards.map(r=>{const ok=bal>=r.cost;return `<div class="rw m-${k}"><div class="ri">${RIC(r.icon)}</div><h3>${esc(r.title)}</h3><div class="cost">${STAR}${r.cost} stars</div><div class="bar"><i style="width:${Math.min(100,bal/r.cost*100)}%"></i></div><button class="btn ${ok?'pri':''}" data-act="redeem" data-id="${r.id}"${ok?'':' disabled'}>${ok?'Redeem':`Need ${r.cost-bal} more`}</button></div>`}).join('')||'<p class="none">No rewards yet — add some in Settings.</p>'}</div></div></section>
  <section class="panel"><div class="ph"><h2>For ${esc(mem('mum').name)} &amp; ${esc(mem('dad').name)}</h2><span class="sp"></span>${S.log.some(l=>l.done)?'<button class="btn sm" data-act="clearlog">Clear done</button>':''}</div><div class="pb">
  <p class="hint" style="margin-top:0">${open?`${open} reward${open>1?'s':''} waiting to be given.`:'Nothing waiting. Redeemed rewards appear here.'}</p>
@@ -514,10 +517,10 @@ function redeemModal(rid){
 function renderSettings(){
  const s=S.sync;
  $('#v-settings').innerHTML=`<div class="sgrid">
- <section class="card"><h2>Family</h2>${S.members.map(m=>`<label class="row m-${m.id}"><span class="dot lg"></span><input data-name="${m.id}" value="${esc(m.name)}" maxlength="16" aria-label="Name"></label>`).join('')}<p class="hint">Tap a name to change it. Colours: sage, slate, terracotta, mustard.</p></section>
- <section class="card"><h2>Chores</h2>${KIDS.map(id=>`<h3 class="m-${id}"><span class="dot"></span>${esc(mem(id).name)}</h3>${S.chores.filter(c=>c.child===id).map(c=>`<div class="row"><span class="grow">${esc(c.title)}</span><span class="sv m-${id}">+${c.stars}${STAR}</span><button class="x" data-act="delchore" data-id="${c.id}" aria-label="Remove chore">${XI}</button></div>`).join('')||'<p class="hint">No chores.</p>'}`).join('')}<button class="btn" data-act="addchore">+ Add Chore</button></section>
+ <section class="card"><h2>Family</h2>${S.members.map(m=>`<div class="row m-${m.id}"><span class="dot lg"></span><input class="grow" data-name="${m.id}" value="${esc(m.name)}" maxlength="16" aria-label="${m.kid?'Child':'Adult'} name">${m.kid?`<button class="x" data-act="delkid" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">${XI}</button>`:''}</div>`).join('')}${kids().length<4?'<button class="btn" data-act="addkid">+ Add child</button>':''}<p class="hint">Tap a name to change it. Tap × to remove a child.</p></section>
+ <section class="card"><h2>Chores</h2>${kids().map(id=>`<h3 class="m-${id}"><span class="dot"></span>${esc(mem(id).name)}</h3>${S.chores.filter(c=>c.child===id).map(c=>`<div class="row"><span class="grow">${esc(c.title)}</span><span class="sv m-${id}">+${c.stars}${STAR}</span><button class="x" data-act="delchore" data-id="${c.id}" aria-label="Remove chore">${XI}</button></div>`).join('')||'<p class="hint">No chores.</p>'}`).join('')}<button class="btn" data-act="addchore">+ Add Chore</button></section>
  <section class="card"><h2>Rewards</h2>${S.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.title)}</span><input class="cost-in" type="number" inputmode="numeric" min="1" max="999" data-cost="${r.id}" value="${r.cost}" aria-label="Star cost"><span class="sv">${STAR}</span><button class="x" data-act="delreward" data-id="${r.id}" aria-label="Remove reward">${XI}</button></div>`).join('')}<button class="btn" data-act="addreward">+ Add Reward</button></section>
- <section class="card"><h2>Star balances</h2>${KIDS.map(id=>`<div class="row m-${id}"><span class="av sm">${esc(ini(mem(id)))}</span><span class="grow">${esc(mem(id).name)}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="-1" aria-label="Remove one star">−1</button><span class="bnum">${S.balances[id]||0}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="1" aria-label="Add one star">+1</button><button class="btn sm" data-act="adj" data-id="${id}" data-n="5" aria-label="Add five stars">+5</button></div>`).join('')}<p class="hint">For corrections and bonus stars. Chores untick themselves at midnight; stars are kept.</p></section>
+ <section class="card"><h2>Star balances</h2>${kids().map(id=>`<div class="row m-${id}"><span class="av sm">${esc(ini(mem(id)))}</span><span class="grow">${esc(mem(id).name)}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="-1" aria-label="Remove one star">−1</button><span class="bnum">${S.balances[id]||0}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="1" aria-label="Add one star">+1</button><button class="btn sm" data-act="adj" data-id="${id}" data-n="5" aria-label="Add five stars">+5</button></div>`).join('')}<p class="hint">For corrections and bonus stars. Chores untick themselves at midnight; stars are kept.</p></section>
  <section class="card"><h2>Calendar &amp; screen</h2><button class="btn" data-act="sync" style="margin-top:0">Calendar Sync Settings</button><p class="hint">${esc(s.status)}${s.auto?' Auto-refresh is on.':''}</p>
  <label class="row"><span class="grow">Dinner shows on the calendar at</span><input type="time" class="cost-in" style="width:8.5rem" data-dinner="1" value="${esc(S.dinnerTime||'18:00')}" aria-label="Dinner time"></label>
  <label class="row tog"><span class="grow">Back to the dashboard after 3 minutes idle</span><input type="checkbox" data-set="idle"${S.idle?' checked':''}></label>
@@ -561,11 +564,12 @@ function evModal(id,date,src){
  <div class="mact">${src==='one'?`<button type="button" class="btn danger" data-act="delev" data-id="${esc(id)}">Delete event</button>`:src==='rec'?`<button type="button" class="btn" data-act="skipev" data-id="${esc(id)}" data-date="${date}">Skip this one</button><button type="button" class="btn danger" data-act="delrec" data-id="${esc(id)}">Delete every week</button>`:'<span class="hint grow">Change synced events in the original calendar.</span>'}<button type="button" class="btn pri" data-act="close">Close</button></div>`);
 }
 function addChoreModal(){
+ const K=kids();if(!K.length){toast('Add a child in Settings first');return}
  openModal(`<h2>Add a daily chore</h2><label>Chore<input name="title" maxlength="40" placeholder="e.g. Water the plants" autocomplete="off"></label>
  <div class="fl">Stars earned</div>${chips('stars',[['1','+1'],['2','+2'],['3','+3'],['5','+5']],'1')}
- <div class="fl">Who does it?</div>${chips('child',[...KIDS.map(id=>[id,mem(id).name]),['both','Both']],'both')}${actions('Add chore')}`,f=>{
+ <div class="fl">Who does it?</div>${chips('child',[...K.map(id=>[id,mem(id).name]),...(K.length>1?[['both',K.length===2?'Both':'All children']]:[])],K.length>1?'both':K[0])}${actions('Add chore')}`,f=>{
   const t=need(f.elements.title);if(!t)return false;const st=+chipVal(f,'stars')||1,w=chipVal(f,'child')||'both';
-  (w==='both'?KIDS:[w]).forEach(c=>S.chores.push({id:uid(),title:t,stars:st,child:c}));save();render();toast('Chore added');
+  (w==='both'?K:[w]).forEach(c=>S.chores.push({id:uid(),title:t,stars:st,child:c}));save();render();toast('Chore added');
  });
 }
 function rewardModal(){
@@ -574,6 +578,25 @@ function rewardModal(){
  <div class="fl">Picture</div>${chips('icon',Object.keys(RI).map(k=>[k,RIC(k)]),'gift',true)}${actions('Add reward')}`,f=>{
   const t=need(f.elements.title);if(!t)return false;const c=Math.max(1,Math.min(999,parseInt(f.elements.cost.value)||20));
   S.rewards.push({id:uid(),title:t,cost:c,icon:chipVal(f,'icon')||'gift'});save();render();toast('Reward added');
+ });
+}
+function removeKid(id){
+ const nm=mem(id).name;S.members=S.members.filter(m=>m.id!==id);
+ S.chores.filter(c=>c.child===id).forEach(c=>{delete S.done[c.id]});S.chores=S.chores.filter(c=>c.child!==id);
+ delete S.balances[id];S.log=S.log.filter(l=>l.child!==id);
+ [S.events,S.recurring,S.synced,S.sync.feeds].forEach(a=>a.forEach(e=>{if(e.member===id)e.member='all'}));
+ Object.values(S.meals).forEach(ml=>{if(ml&&ml.cook===id)ml.cook='all'});
+ if(S.filter===id)S.filter=null;if(S.kid===id)S.kid=kids()[0];
+ save();render();toast(nm+' removed');
+}
+function addKidModal(){
+ const slot=['c1','c2','c3','c4'].find(c=>!S.members.some(m=>m.id===c));if(!slot){toast('Up to four children');return}
+ openModal(`<h2>Add a child</h2><label>Name<input name="title" maxlength="16" placeholder="e.g. Sam" autocomplete="off"></label>
+ <label class="row tog"><span class="grow">Start with everyday chores (Make Bed, Brush Teeth, Reading 20 mins)</span><input type="checkbox" name="starter" checked></label>${actions('Add child')}`,f=>{
+  const n=need(f.elements.title);if(!n)return false;
+  S.members.push({id:slot,name:n,kid:true});S.balances[slot]=0;
+  if(f.elements.starter.checked)[['Make Bed',1],['Brush Teeth',1],['Reading 20 mins',2]].forEach(([t,st])=>S.chores.push({id:uid(),title:t,stars:st,child:slot}));
+  save();render();toast(n+' added');
  });
 }
 function confirmModal(title,body,label,fn){openModal(`<h2>${esc(title)}</h2><p class="hint" style="font-size:1.1rem">${esc(body)}</p><div class="mact"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">${esc(label)}</button></div>`,()=>{fn()})}
@@ -683,6 +706,8 @@ document.addEventListener('click',e=>{
   case 'skipev':(S.skips[id]=S.skips[id]||[]).push(b.dataset.date);done('Skipped this one');break;
   case 'delrec':S.recurring=S.recurring.filter(x=>x.id!==id);delete S.skips[id];done('Weekly event removed');break;
   case 'kid':S.kid=id;save();render();break;
+  case 'delkid':{const nm=mem(id).name;confirmModal(`Remove ${nm}?`,`${nm}'s chores, stars and reward history will be deleted. Their calendar events and dinners stay, marked for Everyone. This can't be undone.`,'Remove',()=>removeKid(id));break}
+  case 'addkid':addKidModal();break;
   case 'redeem':redeemModal(id);break;
   case 'logdone':{const l=S.log.find(x=>x.id===id);if(l)l.done=true;save();render();break}
   case 'clearlog':S.log=S.log.filter(l=>!l.done);save();render();break;
