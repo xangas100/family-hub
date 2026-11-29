@@ -37,6 +37,8 @@ input,select{user-select:text;-webkit-user-select:text}
 header{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:2.5rem;padding:1.1rem 2rem 1rem}
 .clock b{display:block;font-size:4.4rem;font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .clock span{display:block;font-size:1.3rem;font-weight:800;color:var(--mute);margin-top:.2rem}
+.cloudst{display:flex!important;align-items:center;gap:.35rem;font-size:.85rem;font-weight:800;color:var(--mute);margin-top:.2rem}.cloudst svg{width:1.1rem;height:1.1rem}.cloudst.err{color:#B3392B}
+.cloudcard input{margin-bottom:.6rem}
 #wx{display:flex;align-items:center;gap:1rem;padding-left:2.5rem;border-left:2px solid var(--line)}
 #wx svg{width:4.6rem;height:4.6rem;flex:none}
 #wx .wl{display:block;font-size:.95rem;color:var(--mute);font-weight:800}
@@ -238,7 +240,7 @@ input.err{border-color:#C4473A}
 </head>
 <body>
 <header>
-  <div class="clock"><b id="clock">--:--</b><span id="date"></span></div>
+  <div class="clock"><b id="clock">--:--</b><span id="date"></span><small id="cloud" class="cloudst" hidden></small></div>
   <div id="wx" aria-live="polite"></div>
   <nav class="tabs" aria-label="Sections">
     <button class="tab" data-act="tab" data-id="dash">Family Dashboard</button>
@@ -358,7 +360,10 @@ if(!S.samplesCleared){
  S.samplesCleared=true;
 }
 {const old=addDays(todayKey(),-14);Object.keys(S.meals).forEach(k=>{if(k<old)delete S.meals[k]})}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const CK='familyhub.cloud';
+let C={};try{C=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudDirty()};
 const mem=id=>S.members.find(m=>m.id===id)||{id:id==='both'?'both':'all',name:id==='both'?'Both':'Everyone'};
 const ini=m=>(m.name||'?').trim().charAt(0).toUpperCase()||'?';
 
@@ -514,7 +519,14 @@ function renderSettings(){
  <label class="row"><span class="grow">Dinner shows on the calendar at</span><input type="time" class="cost-in" style="width:8.5rem" data-dinner="1" value="${esc(S.dinnerTime||'18:00')}" aria-label="Dinner time"></label>
  <label class="row tog"><span class="grow">Back to the dashboard after 3 minutes idle</span><input type="checkbox" data-set="idle"${S.idle?' checked':''}></label>
  <button class="btn" data-act="fs">Enter full screen</button></section>
- <section class="card"><h2>Data</h2><p class="hint">Everything is saved in this screen's browser storage. The hub starts with sample events, chores and rewards.</p><button class="btn danger" data-act="resetall" style="margin-top:0">Reset to sample data</button></section></div>`;
+ <section class="card cloudcard"><h2>Cloud sync</h2>${C.token?`<p class="hint" style="margin-top:0"><b style="color:var(--ink)">${C.err?'Problem: '+esc(C.err):'On — every change is saved, encrypted, to your family-hub repo and shared with your other devices.'}</b>${C.last?' Last saved '+tFmt.format(new Date(C.last))+'.':''}</p>
+ <button class="btn pri" data-act="cloudlink" style="margin-top:0">Copy link for another device</button> <button class="btn" data-act="cloudnow">Sync now</button>
+ <p class="hint">Send the link only to your own devices (AirDrop or a message to yourself). It contains the access key and family password.</p>
+ <button class="btn danger" data-act="cloudoff" style="margin-top:0">Disconnect this device</button>`:`<p class="hint" style="margin-top:0">Save everything to your family-hub repo, encrypted with a family password, so every device shares the same stars, meals and events.</p>
+ <input id="cTok" type="password" placeholder="GitHub access key (github_pat_…)" autocomplete="off" aria-label="GitHub access key">
+ <input id="cPass" type="password" placeholder="Family password (8+ characters)" autocomplete="new-password" aria-label="Family password">
+ <button class="btn pri" data-act="cloudon" style="margin-top:0">Connect</button><p class="hint" id="cErr">If the family is already saved in the cloud, this device switches to that data.</p>`}</section>
+ <section class="card"><h2>Data</h2><p class="hint">${C.token?'Saved on this device and, encrypted, in your GitHub cloud copy.':"Saved only on this device — turn on Cloud sync to keep it safe and share it."}</p><button class="btn danger" data-act="resetall" style="margin-top:0">Reset to sample data</button></section></div>`;
 }
 
 /* ---------- modals ---------- */
@@ -705,6 +717,106 @@ async function syncNow(){
 let autoT=null;
 function setupAuto(){clearInterval(autoT);if(S.sync.auto)autoT=setInterval(syncNow,15*60e3)}
 
+/* ---------- cloud sync (encrypted file in the family's GitHub repo) ---------- */
+const BR='family-data',CPATH='data/family.enc';
+const SHARED=['members','recurring','skips','events','chores','done','lastReset','balances','rewards','log','meals','favs','dinnerTime','feeds','relay','auto'];
+const SYNCK={feeds:'feeds',relay:'relay',auto:'auto'};
+function shared(){const o={};SHARED.forEach(k=>{o[k]=SYNCK[k]?S.sync[SYNCK[k]]:S[k]});return JSON.parse(JSON.stringify(o))}
+function applyShared(o){SHARED.forEach(k=>{if(o[k]===undefined)return;if(SYNCK[k])S.sync[SYNCK[k]]=o[k];else S[k]=o[k]});S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))})}
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const same=(a,b)=>canon(a)===canon(b);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function merge3(b,l,r){ // three-way merge: base = last synced, l = this device, r = cloud
+ if(same(l,b))return r;if(same(r,b))return l;
+ if(typeof l==='number'&&typeof r==='number'&&typeof b==='number')return Math.max(0,r+(l-b)); // stars earned on two devices add up
+ if(same(l,r)&&!(isObj(l)||Array.isArray(l)))return l;
+ if(Array.isArray(l)&&Array.isArray(r)){
+  const bb=Array.isArray(b)?b:[],hasId=x=>isObj(x)&&x.id!==undefined;
+  if([...l,...r].every(hasId)){
+   const B=new Map(bb.filter(hasId).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),Rm=new Map(r.map(x=>[x.id,x]));
+   const out=[];for(const i of [...r.map(x=>x.id),...l.map(x=>x.id).filter(i=>!Rm.has(i))]){const x=merge3(B.get(i),L.get(i),Rm.get(i));if(x!==undefined)out.push(x)}
+   return out;
+  }
+  const Bs=new Set(bb.map(canon)),Ls=new Set(l.map(canon)),Rs=new Set(r.map(canon)),seen=new Set(),out=[];
+  for(const x of [...r,...l]){const k=canon(x);if(seen.has(k))continue;seen.add(k);if((Ls.has(k)&&Rs.has(k))||(!Bs.has(k)&&(Ls.has(k)||Rs.has(k))))out.push(x)}
+  return out;
+ }
+ if(isObj(l)&&isObj(r)){const bo=isObj(b)?b:{},out={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge3(bo[k],l[k],r[k]);if(v!==undefined)out[k]=v}return out}
+ if(l===undefined)return r;
+ return l;
+}
+function toB64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+const fromB64=s=>Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0));
+let keyCache=null;
+async function cKey(salt){const sb=toB64(salt);if(keyCache&&keyCache.s===sb&&keyCache.p===C.pass)return keyCache.k;
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(C.pass),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);keyCache={s:sb,p:C.pass,k};return k}
+async function sealData(o,salt){const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cKey(salt),new TextEncoder().encode(JSON.stringify(o))));
+ return JSON.stringify({v:1,salt:toB64(salt),iv:toB64(iv),ct:toB64(ct)})}
+async function openData(txt){const f=JSON.parse(txt),salt=fromB64(f.salt);let pt;
+ try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(f.iv)},await cKey(salt),fromB64(f.ct))}catch(e){throw new Error('Wrong family password')}
+ return{data:JSON.parse(new TextDecoder().decode(pt)),salt}}
+const apiUrl=()=>`https://api.github.com/repos/${encodeURIComponent(C.owner)}/${encodeURIComponent(C.repo)}/contents/${CPATH}`;
+async function gh(method,body){
+ const r=await fetch(apiUrl()+(method==='GET'?`?ref=${BR}&t=${Date.now()}`:''),{method,cache:'no-store',headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===401)throw new Error('GitHub access key was rejected');
+ return r;
+}
+async function pullCloud(){const r=await gh('GET');if(r.status===404)return null;if(!r.ok)throw new Error('GitHub error '+r.status);
+ const j=await r.json();const o=await openData(atob(j.content.replace(/\s/g,'')));return{...o,sha:j.sha}}
+async function pushCloud(data,salt,sha){
+ const r=await gh('PUT',{message:'Family Hub update',branch:BR,content:btoa(await sealData(data,salt)),...(sha?{sha}:{})});
+ if(r.status===409||r.status===422){const e=new Error('conflict');e.conflict=true;throw e}
+ if(r.status===404||r.status===403)throw new Error("GitHub key can't write to the family-hub repo");
+ if(!r.ok)throw new Error('GitHub error '+r.status);
+ return (await r.json()).content.sha}
+let cSyncing=false,cAgain=false,cTimer=null,cMsg='';
+function cloudDirty(){if(!C.token||!C.pass||C.base===undefined)return;if(canon(shared())===C.base)return;clearTimeout(cTimer);cTimer=setTimeout(cloudSync,2500)}
+async function cloudSync(opts={}){
+ if(!C.token||!C.pass)return;if(cSyncing){cAgain=true;return}cSyncing=true;cMsg='Syncing…';setCloud();
+ try{
+  let curBase=opts.adopt?undefined:C.base;
+  for(let attempt=0;attempt<5;attempt++){
+   const local=shared(),snap=canon(local),rem=await pullCloud();
+   if(!rem){ // nobody has saved yet: this device starts the family's cloud copy
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    try{C.sha=await pushCloud(local,salt,null)}catch(e){if(e.conflict)continue;throw e}
+    C.base=snap;break;
+   }
+   if(rem.sha===C.sha&&snap===curBase)break; // nothing changed anywhere
+   const base=curBase!==undefined?JSON.parse(curBase):null;
+   const merged=base?merge3(base,local,rem.data):rem.data;
+   if(canon(shared())!==snap){cAgain=true;break} // edited while we were fetching: go round again
+   if(canon(merged)!==canon(local)){applyShared(merged);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();curBase=canon(rem.data);C.base=curBase;C.sha=rem.sha;saveC()}
+   if(canon(merged)!==canon(rem.data)){try{C.sha=await pushCloud(merged,rem.salt,rem.sha)}catch(e){if(e.conflict){curBase=canon(rem.data);continue}throw e}}
+   else C.sha=rem.sha;
+   C.base=canon(merged);break;
+  }
+  C.last=Date.now();C.err='';cMsg='';
+ }catch(e){C.err=e.message||'Offline';cMsg=''}
+ saveC();setCloud();cSyncing=false;
+ if(S.tab==='settings'&&$('#modal').hidden&&!document.activeElement?.closest?.('.sgrid'))renderSettings();
+ if(cAgain){cAgain=false;setTimeout(cloudSync,500)}
+}
+function setCloud(){
+ const el=$('#cloud');if(!C.token){el.hidden=true;return}el.hidden=false;
+ const ic=SV('<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4-1.5A4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>');
+ el.classList.toggle('err',!!C.err&&!cMsg);
+ el.innerHTML=ic+esc(cMsg||(C.err?'Cloud: '+C.err+' — retrying':C.last?'Saved to cloud '+tFmt.format(new Date(C.last)):'Cloud sync on'));
+}
+function repoGuess(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i),r=location.pathname.split('/')[1];return m&&r?{owner:m[1],repo:r}:{owner:'xangas100',repo:'family-hub'}}
+async function cloudConnect(token,pass,src){
+ const g=repoGuess();C={owner:g.owner,repo:g.repo,token:token.trim(),pass};keyCache=null;
+ try{
+  const rem=await pullCloud();
+  if(rem){applyShared(rem.data);C.sha=rem.sha;C.base=canon(shared());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}C.last=Date.now();saveC();render();setCloud();toast("Connected — showing the family's saved data");if(S.sync.feeds.length)syncNow()}
+  else{saveC();await cloudSync();if(C.err)throw new Error(C.err);toast('Connected — this device started the family cloud copy')}
+  return true;
+ }catch(e){C={};saveC();setCloud();toast(e.message||"Couldn't connect");if(src)src.textContent=e.message||"Couldn't connect";return false}
+}
+function joinLink(){return location.origin+location.pathname+'#join='+encodeURIComponent(btoa(JSON.stringify({t:C.token,p:C.pass})))}
+
 /* ---------- shell ---------- */
 let toastT=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -745,11 +857,18 @@ document.addEventListener('click',e=>{
   case 'delreward':S.rewards=S.rewards.filter(r=>r.id!==id);save();render();toast('Reward removed');break;
   case 'adj':S.balances[id]=Math.max(0,(S.balances[id]||0)+(+b.dataset.n));save();render();break;
   case 'fs':{const d=document.documentElement;try{const p=d.requestFullscreen&&d.requestFullscreen();if(p)p.catch(()=>toast("Full screen isn't allowed here — use the browser's kiosk mode"));else toast("Full screen isn't available here")}catch(x){toast("Full screen isn't available here")}break}
-  case 'resetall':confirmModal('Reset everything?',"Chores, stars, rewards, events and sync settings go back to the sample setup. This can't be undone.",'Reset everything',()=>{S=seed();save();setupAuto();render();loadWeather();toast('Back to the sample setup')});break;
+  case 'resetall':confirmModal('Reset everything?',"Chores, stars, rewards, events and sync settings go back to the sample setup"+(C.token?' on every connected device':'')+". This can't be undone.",'Reset everything',()=>{S=seed();save();setupAuto();render();loadWeather();toast('Back to the sample setup')});break;
   case 'addfeed':{const f=$('#mf'),inp=f.elements.newFeed,u=inp.value.trim();if(!/^(webcal|https?):\/\/\S+$/i.test(u)){inp.classList.add('err');toast('Paste a link starting webcal:// or https://');break}
    S.sync.feeds.push({url:u,member:f.elements.newMem.value});save();inp.value='';inp.classList.remove('err');$('#feeds').innerHTML=feedsHtml();break}
   case 'delfeed':S.sync.feeds.splice(+id,1);save();$('#feeds').innerHTML=feedsHtml();break;
   case 'syncnow':syncNow();break;
+  case 'cloudon':{const t=$('#cTok').value.trim(),p=$('#cPass').value;if(!/^(github_pat_|ghp_)\S{20,}$/.test(t)){$('#cErr').textContent='Paste the whole access key — it starts github_pat_';break}if(p.length<8){$('#cErr').textContent='Family password needs at least 8 characters';break}
+   b.disabled=true;b.textContent='Connecting…';cloudConnect(t,p,$('#cErr')).then(ok=>{if(ok)renderSettings();else{b.disabled=false;b.textContent='Connect'}});break}
+  case 'cloudnow':cloudSync().then(()=>toast(C.err?C.err:'Synced'));break;
+  case 'cloudlink':{const l=joinLink();const done2=()=>toast('Link copied — open it on the other device');
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(done2,()=>openModal(`<h2>Link for another device</h2><p class="hint">Copy this and open it on the other device.</p><input value="${esc(l)}" readonly onfocus="this.select()"><div class="mact"><button type="button" class="btn pri" data-act="close">Done</button></div>`));
+   else openModal(`<h2>Link for another device</h2><input value="${esc(l)}" readonly onfocus="this.select()"><div class="mact"><button type="button" class="btn pri" data-act="close">Done</button></div>`);break}
+  case 'cloudoff':confirmModal('Disconnect this device?','This device keeps its current data but stops syncing. The family copy in the cloud is not affected.','Disconnect',()=>{C={};saveC();setCloud();render();toast('Cloud sync off on this device')});break;
   case 'meal':mealModal(b.dataset.date);break;
   case 'pickfav':{const f=$('#mf');f.elements.title.value=b.dataset.v;f.elements.title.classList.remove('err');b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
   case 'clearmeal':delete S.meals[b.dataset.date];done('Night cleared');break;
@@ -778,7 +897,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-29.7';
+const APP_VERSION='2026-11-29.8';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
@@ -787,6 +906,14 @@ async function checkUpdate(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 setInterval(checkUpdate,30*60e3);setTimeout(checkUpdate,3000);
 tick();setInterval(tick,5000);
+setCloud();
+if(location.hash.startsWith('#join=')){
+ let j=null;try{j=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))))}catch(e){}
+ history.replaceState(null,'',location.pathname);
+ if(j&&j.t&&j.p)cloudConnect(j.t,j.p);
+}else if(C.token)cloudSync();
+setInterval(()=>{if(C.token&&!document.hidden)cloudSync()},45e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C.token)cloudSync()});
 renderWeather();loadWeather();setInterval(loadWeather,15*60e3);
 setupAuto();if(S.sync.auto&&S.sync.feeds.length)syncNow();
 save();render();
