@@ -217,6 +217,11 @@ input.err{border-color:#C4473A}
 .opts .chips{margin-bottom:.3rem}
 .opts .chip{font-size:.95rem}
 .empty{color:var(--mute);font-weight:700;padding:1.5rem 0;text-align:center}
+.eloc{display:block;font-size:.88rem;color:var(--mute);font-weight:700;margin-top:.1rem}
+.en i.hasn{color:var(--deep)}
+.evinfo{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.75rem;margin-top:1rem;padding-top:1rem;border-top:2px solid var(--line);font-size:1.05rem}
+.evinfo b{color:var(--mute);font-weight:900}
+.evnotes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto;font-weight:600;line-height:1.5;user-select:text;-webkit-user-select:text}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -432,7 +437,7 @@ function eventsOn(k){
 }
 function evRow(e){
  const m=mem(e.member);
- return `<button class="ev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><span class="et">${e.time?esc(e.time):'All day'}${e.end?`<small>to ${esc(e.end)}</small>`:''}</span><span class="en">${esc(e.title)}${e.src==='rec'?'<i>Weekly</i>':e.src==='sync'?'<i>Synced</i>':''}</span><span class="who">${esc(m.name)}</span></button>`;
+ return `<button class="ev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><span class="et">${e.time?esc(e.time):'All day'}${e.end?`<small>to ${esc(e.end)}</small>`:''}</span><span class="en">${esc(e.title)}${e.src==='rec'?'<i>Weekly</i>':e.src==='sync'?'<i>Synced</i>':''}${e.loc?`<small class="eloc">${esc(e.loc)}</small>`:''}${e.notes?'<i class="hasn">Notes</i>':''}</span><span class="who">${esc(m.name)}</span></button>`;
 }
 function renderDash(){
  $('#filters').innerHTML=S.members.map(m=>`<button class="fchip m-${m.id}${S.filter===m.id?' on':''}" data-act="filter" data-id="${m.id}" aria-pressed="${S.filter===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join('');
@@ -625,6 +630,8 @@ function quickAdd(){
  <label>What's happening?<input name="title" maxlength="60" placeholder="e.g. Swimming lesson" autocomplete="off"></label>
  <div class="fl">When?</div><div class="chips">${days.map(([k,l],i)=>`<button type="button" class="chip${i?'':' on'}" data-act="setdate" data-v="${k}">${esc(l)}</button>`).join('')}</div>
  <div class="two"><label>Date<input type="date" name="date" value="${t}" min="${t}"></label><label>Starts<input type="time" name="time" value="${String(h).padStart(2,'0')}:00"></label><label>Ends (optional)<input type="time" name="end"></label></div>
+ <label>Where (optional)<input name="loc" maxlength="120" placeholder="e.g. Dulwich Park" autocomplete="off"></label>
+ <label>Notes (optional)<input name="notes" maxlength="500" placeholder="e.g. Bring shin pads" autocomplete="off"></label>
  <label class="row tog"><span class="grow">All day</span><input type="checkbox" name="allday"></label>
  <div class="fl" style="margin-top:1rem">Who's it for?</div>${chips('member',[...S.members.map(m=>[m.id,m.name]),['all','Everyone']],'all')}
  <label class="row tog" style="margin-bottom:.5rem"><span class="grow">Repeat every week</span><input type="checkbox" name="weekly"></label>
@@ -632,8 +639,9 @@ function quickAdd(){
   const E=f.elements,title=need(E.title);if(!title)return false;
   const all=E.allday.checked,time=all?'':E.time.value,end0=all?'':E.end.value,end=end0&&(!time||end0>time)?end0:'';
   const date=E.date.value||todayKey(),member=chipVal(f,'member')||'all';
-  if(E.weekly.checked)S.recurring.push({id:uid(),title,dow:dowOf(date),time,end,member,from:date});
-  else S.events.push({id:uid(),title,date,time,end,member});
+  const loc=E.loc.value.trim(),notes=E.notes.value.trim();
+  if(E.weekly.checked)S.recurring.push({id:uid(),title,dow:dowOf(date),time,end,member,from:date,loc,notes});
+  else S.events.push({id:uid(),title,date,time,end,member,loc,notes});
   if(S.filter&&member!==S.filter&&member!=='all')S.filter=null;
   save();render();toast('Added to the calendar');
  });
@@ -642,6 +650,7 @@ function evModal(id,date,src){
  const e=(src==='one'?S.events:src==='rec'?S.recurring:S.synced).find(x=>x.id===id);if(!e)return;
  const m=mem(e.member),L=lab(date);
  openModal(`<div class="evh m-${m.id}"><span class="dot lg"></span><div><h2>${esc(e.title)}</h2><p>${L.dow} ${L.dm} · ${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):'All day'}</p><p>${esc(m.name)}${src==='rec'?' · every '+DAYS[dowOf(date)]:src==='sync'?' · from a synced calendar':''}</p></div></div>
+ ${e.loc?`<div class="evinfo"><b>Where</b><span>${esc(e.loc)}</span></div>`:''}${e.notes?`<div class="evinfo"><b>Notes</b><div class="evnotes">${esc(e.notes)}</div></div>`:''}
  <div class="mact">${src==='one'?`<button type="button" class="btn danger" data-act="delev" data-id="${esc(id)}">Delete event</button>`:src==='rec'?`<button type="button" class="btn" data-act="skipev" data-id="${esc(id)}" data-date="${date}">Skip this one</button><button type="button" class="btn danger" data-act="delrec" data-id="${esc(id)}">Delete every week</button>`:'<span class="hint grow">Change synced events in the original calendar.</span>'}<button type="button" class="btn pri" data-act="close">Close</button></div>`);
 }
 function addChoreModal(){
@@ -730,6 +739,12 @@ function ruleHit(R,start,k){
  }
  return false;
 }
+function icsNotes(v){
+ return String(v).replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1')
+  .replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n').replace(/<[^>]+>/g,'')
+  .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')
+  .replace(/\n{3,}/g,'\n\n').trim().slice(0,1500);
+}
 function parseICS(txt,member){
  const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),evs=[];let cur=null,depth=0;
  for(const ln of lines){
@@ -739,6 +754,7 @@ function parseICS(txt,member){
   if(ln.startsWith('BEGIN:')){depth++;continue}if(ln.startsWith('END:')){depth--;continue}if(depth>0)continue; // skip VALARM etc.
   const i=ln.indexOf(':');if(i<0)continue;const name=ln.slice(0,i).split(';')[0].toUpperCase(),val=ln.slice(i+1);
   if(name==='SUMMARY')cur.title=val.replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ');
+  else if(name==='DESCRIPTION')cur.notes=icsNotes(val);else if(name==='LOCATION')cur.loc=icsNotes(val).replace(/\s*\n\s*/g,', ').slice(0,200);
   else if(name==='DTSTART')cur.s=icsTime(val);else if(name==='DTEND')cur.e=icsTime(val);
   else if(name==='RRULE')cur.rr=val;else if(name==='STATUS')cur.st=val.toUpperCase();
   else if(name==='UID')cur.uid=val;else if(name==='RECURRENCE-ID')cur.rid=icsTime(val);
@@ -749,7 +765,7 @@ function parseICS(txt,member){
  const t=todayKey(),win=[0,1,2,3,4,5,6].map(i=>addDays(t,i)),wend=win[6],out=[];
  for(const e of evs){
   if(!e.s||e.st==='CANCELLED')continue;
-  const base={title:e.title||'Busy',time:e.s.time,end:e.e&&e.e.time&&e.e.date===e.s.date?e.e.time:'',member};
+  const base={title:e.title||'Busy',time:e.s.time,end:e.e&&e.e.time&&e.e.date===e.s.date?e.e.time:'',member,loc:e.loc||'',notes:e.notes||''};
   const hits=new Set(),skip=new Set([...e.ex,...(!e.rid&&e.uid&&moved[e.uid]||[])]);
   if(e.rr&&!e.rid){
    const R=Object.fromEntries(e.rr.split(';').map(p=>p.split('=')));
@@ -992,7 +1008,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-29.10';
+const APP_VERSION='2026-11-29.11';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
