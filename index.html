@@ -778,6 +778,14 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
+const APP_VERSION='2026-11-29.7';
+async function checkUpdate(){
+ if(!/^https?:/.test(location.protocol))return;
+ try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
+  if(m&&m[1]!==APP_VERSION&&$('#modal').hidden)location.reload();}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(checkUpdate,30*60e3);setTimeout(checkUpdate,3000);
 tick();setInterval(tick,5000);
 renderWeather();loadWeather();setInterval(loadWeather,15*60e3);
 setupAuto();if(S.sync.auto&&S.sync.feeds.length)syncNow();
