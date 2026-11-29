@@ -222,6 +222,10 @@ input.err{border-color:#C4473A}
 .evinfo{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.75rem;margin-top:1rem;padding-top:1rem;border-top:2px solid var(--line);font-size:1.05rem}
 .evinfo b{color:var(--mute);font-weight:900}
 .evnotes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto;font-weight:600;line-height:1.5;user-select:text;-webkit-user-select:text}
+.frow{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:2px solid var(--line)}
+.frow input.feedname{min-height:max(48px,2.9rem);font-weight:800}
+.frow small.feed{display:block;font-size:.78rem;color:var(--mute);margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow select{width:auto;max-width:9rem;min-height:max(48px,2.9rem)}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -437,7 +441,7 @@ function eventsOn(k){
 }
 function evRow(e){
  const m=mem(e.member);
- return `<button class="ev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><span class="et">${e.time?esc(e.time):'All day'}${e.end?`<small>to ${esc(e.end)}</small>`:''}</span><span class="en">${esc(e.title)}${e.src==='rec'?'<i>Weekly</i>':e.src==='sync'?'<i>Synced</i>':''}${e.loc?`<small class="eloc">${esc(e.loc)}</small>`:''}${e.notes?'<i class="hasn">Notes</i>':''}</span><span class="who">${esc(m.name)}</span></button>`;
+ return `<button class="ev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><span class="et">${e.time?esc(e.time):'All day'}${e.end?`<small>to ${esc(e.end)}</small>`:''}</span><span class="en">${esc(e.title)}${e.src==='rec'?'<i>Weekly</i>':e.src==='sync'?'<i>Synced</i>':''}${e.loc?`<small class="eloc">${esc(e.loc)}</small>`:''}${e.notes?'<i class="hasn">Notes</i>':''}</span><span class="who">${esc(m.name)}${e.src==='sync'&&feedName(e.feed)?' – '+esc(feedName(e.feed)):''}</span></button>`;
 }
 function renderDash(){
  $('#filters').innerHTML=S.members.map(m=>`<button class="fchip m-${m.id}${S.filter===m.id?' on':''}" data-act="filter" data-id="${m.id}" aria-pressed="${S.filter===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join('');
@@ -649,7 +653,7 @@ function quickAdd(){
 function evModal(id,date,src){
  const e=(src==='one'?S.events:src==='rec'?S.recurring:S.synced).find(x=>x.id===id);if(!e)return;
  const m=mem(e.member),L=lab(date);
- openModal(`<div class="evh m-${m.id}"><span class="dot lg"></span><div><h2>${esc(e.title)}</h2><p>${L.dow} ${L.dm} · ${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):'All day'}</p><p>${esc(m.name)}${src==='rec'?' · every '+DAYS[dowOf(date)]:src==='sync'?' · from a synced calendar':''}</p></div></div>
+ openModal(`<div class="evh m-${m.id}"><span class="dot lg"></span><div><h2>${esc(e.title)}</h2><p>${L.dow} ${L.dm} · ${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):'All day'}</p><p>${esc(m.name)}${src==='rec'?' · every '+DAYS[dowOf(date)]:src==='sync'?(feedName(e.feed)?' – '+esc(feedName(e.feed))+' calendar':' · from a synced calendar'):''}</p></div></div>
  ${e.loc?`<div class="evinfo"><b>Where</b><span>${esc(e.loc)}</span></div>`:''}${e.notes?`<div class="evinfo"><b>Notes</b><div class="evnotes">${esc(e.notes)}</div></div>`:''}
  <div class="mact">${src==='one'?`<button type="button" class="btn danger" data-act="delev" data-id="${esc(id)}">Delete event</button>`:src==='rec'?`<button type="button" class="btn" data-act="skipev" data-id="${esc(id)}" data-date="${date}">Skip this one</button><button type="button" class="btn danger" data-act="delrec" data-id="${esc(id)}">Delete every week</button>`:'<span class="hint grow">Change synced events in the original calendar.</span>'}<button type="button" class="btn pri" data-act="close">Close</button></div>`);
 }
@@ -692,7 +696,9 @@ function addKidModal(){
 function confirmModal(title,body,label,fn){openModal(`<h2>${esc(title)}</h2><p class="hint" style="font-size:1.1rem">${esc(body)}</p><div class="mact"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">${esc(label)}</button></div>`,()=>{fn()})}
 
 /* ---------- calendar sync ---------- */
-const feedsHtml=()=>S.sync.feeds.map((f,i)=>`<div class="row m-${f.member}"><span class="dot"></span><span class="grow feed">${esc(f.url)}</span><span class="who">${esc(mem(f.member).name)}</span><button type="button" class="x" data-act="delfeed" data-id="${i}" aria-label="Remove feed">${XI}</button></div>`).join('')||'<p class="hint">No feeds added yet.</p>';
+const feedsHtml=()=>S.sync.feeds.map((f,i)=>`<div class="frow m-${f.member}"><span class="dot"></span><div class="grow"><input class="feedname" data-feedname="${i}" value="${esc(f.name||'')}" maxlength="24" placeholder="${esc(feedAuto(f)||'Name it, e.g. Personal')}" aria-label="Calendar name"><small class="feed">${esc(f.url)}</small></div><select data-feedmem="${i}" aria-label="Whose calendar">${[...S.members,{id:'all',name:'Everyone'}].map(m=>`<option value="${m.id}"${m.id===f.member?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button type="button" class="x" data-act="delfeed" data-id="${i}" aria-label="Remove feed">${XI}</button></div>`).join('')||'<p class="hint">No feeds added yet.</p>';
+const feedAuto=f=>f.calname&&!/@|^https?:/i.test(f.calname)?f.calname:'';
+const feedName=key=>{const f=S.sync.feeds.find(x=>normFeed(x.url)===key);return f?(f.name||feedAuto(f)):''};
 function syncModal(){
  const s=S.sync;
  openModal(`<h2>Calendar Sync Settings</h2>
@@ -804,11 +810,13 @@ async function syncNow(){
   let txt=null;
   try{let u=normFeed(f.url);if(s.relay)u=s.relay+encodeURIComponent(u);const r=await fetch(u,{cache:'no-store'});if(r.ok){txt=await r.text();if(!txt.includes('BEGIN:VCALENDAR'))txt=null}}catch(e){}
   if(!txt){try{txt=await viaRelay(f.url)}catch(e){}}
-  if(txt){out.push(...parseICS(txt,f.member));ok++}else fail++;
+  if(txt){const key=normFeed(f.url),cn=(txt.match(/^X-WR-CALNAME[^:]*:(.*)$/m)||[])[1];if(cn){const v=icsNotes(cn).slice(0,40);if(v!==f.calname)f.calname=v}
+   out.push(...parseICS(txt,f.member).map(e=>({...e,feed:key})));ok++}else fail++;
  }
  if(ok){S.synced=out;s.last=Date.now()}
  setStatus(ok?`Synced ${out.length} event${out.length===1?'':'s'} this week at ${tFmt.format(new Date())}${fail?` · ${fail} feed${fail>1?'s':''} failed`:''}.`:`Couldn't reach ${fail>1?'the feeds':'the feed'} yet. School calendars need the private GitHub relay to have run once.`);
  save();render();
+ {const fe=$('#feeds');if(fe&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#feeds')))fe.innerHTML=feedsHtml();}
 }
 let autoT=null;
 function setupAuto(){clearInterval(autoT);if(S.sync.auto)autoT=setInterval(syncNow,15*60e3)}
@@ -1000,6 +1008,8 @@ document.addEventListener('change',e=>{
  if(t.dataset.name){const m=S.members.find(x=>x.id===t.dataset.name);if(m){m.name=t.value.trim()||m.name;save();render()}}
  else if(t.dataset.cost){const r=S.rewards.find(x=>x.id===t.dataset.cost);if(r){r.cost=Math.max(1,Math.min(999,parseInt(t.value)||r.cost));save();render()}}
  else if(t.dataset.set==='idle'){S.idle=t.checked;save()}
+ else if(t.dataset.feedname!==undefined){const f=S.sync.feeds[+t.dataset.feedname];if(f){f.name=t.value.trim();save();render()}}
+ else if(t.dataset.feedmem!==undefined){const f=S.sync.feeds[+t.dataset.feedmem];if(f){f.member=t.value;const k=normFeed(f.url);S.synced.forEach(e=>{if(e.feed===k)e.member=f.member});save();render();t.closest('.frow').className='frow m-'+f.member}}
  else if(t.dataset.dinner){S.dinnerTime=t.value||'18:00';save()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
@@ -1008,7 +1018,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-29.11';
+const APP_VERSION='2026-11-29.12';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
