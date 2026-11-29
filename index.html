@@ -523,7 +523,7 @@ function renderSettings(){
  <button class="btn pri" data-act="cloudlink" style="margin-top:0">Copy link for another device</button> <button class="btn" data-act="cloudnow">Sync now</button>
  <p class="hint">Send the link only to your own devices (AirDrop or a message to yourself). It contains the access key and family password.</p>
  <button class="btn danger" data-act="cloudoff" style="margin-top:0">Disconnect this device</button>`:`<p class="hint" style="margin-top:0">Save everything to your family-hub repo, encrypted with a family password, so every device shares the same stars, meals and events.</p>
- <input id="cTok" type="password" placeholder="GitHub access key (github_pat_…)" autocomplete="off" aria-label="GitHub access key">
+ <input id="cTok" type="password" placeholder="GitHub access key, or a link from another device" autocomplete="off" aria-label="GitHub access key">
  <input id="cPass" type="password" placeholder="Family password (8+ characters)" autocomplete="new-password" aria-label="Family password">
  <button class="btn pri" data-act="cloudon" style="margin-top:0">Connect</button><p class="hint" id="cErr">If the family is already saved in the cloud, this device switches to that data.</p>`}</section>
  <section class="card"><h2>Data</h2><p class="hint">${C.token?'Saved on this device and, encrypted, in your GitHub cloud copy.':"Saved only on this device — turn on Cloud sync to keep it safe and share it."}</p><button class="btn danger" data-act="resetall" style="margin-top:0">Reset to sample data</button></section></div>`;
@@ -862,7 +862,8 @@ document.addEventListener('click',e=>{
    S.sync.feeds.push({url:u,member:f.elements.newMem.value});save();inp.value='';inp.classList.remove('err');$('#feeds').innerHTML=feedsHtml();break}
   case 'delfeed':S.sync.feeds.splice(+id,1);save();$('#feeds').innerHTML=feedsHtml();break;
   case 'syncnow':syncNow();break;
-  case 'cloudon':{const t=$('#cTok').value.trim(),p=$('#cPass').value;if(!/^(github_pat_|ghp_)\S{20,}$/.test(t)){$('#cErr').textContent='Paste the whole access key — it starts github_pat_';break}if(p.length<8){$('#cErr').textContent='Family password needs at least 8 characters';break}
+  case 'cloudon':{let t=$('#cTok').value.trim(),p=$('#cPass').value;
+   if(t.includes('#join=')){try{const j=JSON.parse(atob(decodeURIComponent(t.split('#join=')[1])));t=j.t;p=j.p}catch(e){$('#cErr').textContent="That link didn't work — copy it again";break}}if(!/^(github_pat_|ghp_)\S{20,}$/.test(t)){$('#cErr').textContent='Paste the whole access key — it starts github_pat_';break}if(p.length<8){$('#cErr').textContent='Family password needs at least 8 characters';break}
    b.disabled=true;b.textContent='Connecting…';cloudConnect(t,p,$('#cErr')).then(ok=>{if(ok)renderSettings();else{b.disabled=false;b.textContent='Connect'}});break}
   case 'cloudnow':cloudSync().then(()=>toast(C.err?C.err:'Synced'));break;
   case 'cloudlink':{const l=joinLink();const done2=()=>toast('Link copied — open it on the other device');
@@ -897,7 +898,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-29.8';
+const APP_VERSION='2026-11-29.9';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
