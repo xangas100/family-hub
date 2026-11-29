@@ -195,7 +195,16 @@ input.err{border-color:#C4473A}
 .addrow.fav{grid-template-columns:minmax(0,1fr) auto;margin-top:1rem}
 .chips.favs{max-height:9.6rem;overflow-y:auto}
 
-.lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem}
+.lists{display:flex;flex-direction:column;gap:1rem}
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;flex:1;min-height:0}
+.lgrid.one{grid-template-columns:minmax(0,1fr)}
+.lbar{display:flex;gap:.5rem;overflow-x:auto;flex:none;padding:.1rem}
+.ltab{flex:none;min-height:max(48px,3.1rem);padding:0 1.1rem;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:1rem;display:inline-flex;align-items:center;gap:.5rem;white-space:nowrap}
+.ltab span{background:var(--bg);border-radius:99px;padding:.05rem .5rem;font-size:.85rem;color:var(--mute)}
+.ltab.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ltab.on span{background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg)}
+.ltab.add{border-style:dashed;color:var(--mute)}
+.ccols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));column-gap:2rem}
 .addf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;margin-bottom:.6rem}
 .addf input{min-height:3.6rem;font-size:max(16px,1.2rem)}
 .addf .btn{min-height:3.6rem}
@@ -250,7 +259,7 @@ input.err{border-color:#C4473A}
 }
 @media (max-width:1100px){
  html,body{height:auto}body{display:block;overflow:auto}
- .view{height:auto}.dash,.shop,.lists{grid-template-columns:minmax(0,1fr)}
+ .view{height:auto}.dash,.shop,.lgrid{grid-template-columns:minmax(0,1fr)}
  .pb,.sgrid{overflow:visible}
  header{grid-template-columns:auto minmax(0,1fr)}
  nav.tabs{grid-column:1/-1;justify-self:stretch;overflow-x:auto}
@@ -379,7 +388,7 @@ function seed(){
    {id:'r6',title:'Day Out of Your Choice',cost:100,icon:'gift'}],
   log:[{id:uid(),child:'c2',title:'30 Mins Extra Screen Time',cost:10,ts:Date.now()-20*36e5,done:true}],
   sync:{appleId:'',appPw:'',caldav:'https://caldav.icloud.com',relay:'',feeds:[],auto:false,last:null,status:'Not connected yet.'},
-  weather:null,meals:sampleMeals(t),favs:[...FAVS],dinnerTime:'18:00',shop:[],shopHist:{},todos:[]};
+  weather:null,meals:sampleMeals(t),favs:[...FAVS],dinnerTime:'18:00',shop:[],shopHist:{},todos:[],lists:[]};
 }
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -387,7 +396,7 @@ if(!S||S.v!==1)S=seed();
 if(!S.meals)S.meals=sampleMeals(todayKey());
 if(!S.favs)S.favs=[...FAVS];
 if(!S.dinnerTime)S.dinnerTime='18:00';
-if(!S.shop)S.shop=[];if(!S.shopHist)S.shopHist={};if(!S.todos)S.todos=[];
+if(!S.lists)S.lists=[];if(!S.shop)S.shop=[];if(!S.shopHist)S.shopHist={};if(!S.todos)S.todos=[];
 S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))});
 if(!S.samplesCleared){
  const SAMPLE=["Parents' Evening",'Dentist check-up','Grandma & Grandpa visiting','Haircut','Bake for the school cake sale',"Sam's birthday party"];
@@ -546,7 +555,8 @@ function renderLists(){
  const tg=[['Overdue',undone.filter(x=>x.due&&x.due<t),'over'],['Today',undone.filter(x=>x.due===t)],['Tomorrow',undone.filter(x=>x.due===tm)],['Coming up',undone.filter(x=>x.due>tm).sort((a,b)=>a.due.localeCompare(b.due))],['Whenever',undone.filter(x=>!x.due)],['Done',todos.filter(x=>x.done).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,10)]].filter(g=>g[1].length);
  const tRow=(x,showDate)=>{const m=x.who&&x.who!=='all'?mem(x.who):null,L=x.due?lab(x.due):null;
   return `<div class="li2 trow${x.done?' done':''}"><button class="tick" data-act="todotick" data-id="${x.id}" aria-label="Tick ${esc(x.text)}"><span>${CHECK}</span></button><button class="lt" data-act="todoedit" data-id="${x.id}">${esc(x.text)}${showDate&&L?`<small${x.due<t&&!x.done?' class="over"':''}>${L.short} ${L.dm}</small>`:''}</button>${m?`<span class="who m-${m.id}">${esc(m.name)}</span>`:'<span></span>'}<button class="x" data-act="tododel" data-id="${x.id}" aria-label="Remove ${esc(x.text)}">${XI}</button></div>`};
- $('#v-lists').innerHTML=`<section class="panel"><div class="ph"><h2>Shopping list</h2><span class="hint" style="margin:0">${open.length} item${open.length===1?'':'s'}</span><span class="sp"></span>${open.length?'<button class="btn sm" data-act="shopcopy">Copy list</button>':''}${got.length?'<button class="btn sm" data-act="shopclear">Clear ticked</button>':''}</div><div class="pb">
+ if(S.listSel&&S.listSel!=='main'){const L=S.lists.find(x=>x.id===S.listSel);if(L){renderCustom(L);return}S.listSel='main'}
+ $('#v-lists').innerHTML=listBar()+`<div class="lgrid"><section class="panel"><div class="ph"><h2>Shopping list</h2><span class="hint" style="margin:0">${open.length} item${open.length===1?'':'s'}</span><span class="sp"></span>${open.length?'<button class="btn sm" data-act="shopcopy">Copy list</button>':''}${got.length?'<button class="btn sm" data-act="shopclear">Clear ticked</button>':''}</div><div class="pb">
  <form class="addf" data-form="shop"><input id="shopIn" name="entry" maxlength="400" placeholder="Add items — e.g. milk, eggs, bread" autocomplete="off" aria-label="Add shopping items"><button class="btn pri">Add</button></form>
  ${often.length?`<div class="often">${often.map(([k])=>`<button type="button" class="chip" data-act="shopre" data-v="${esc(k)}">+ ${esc(cap(k))}</button>`).join('')}</div>`:''}
  ${groups.map(([c,items])=>`<div class="lgrp"><span>${c}</span><span>${items.length}</span></div>${items.map(sRow).join('')}`).join('')}
@@ -556,7 +566,30 @@ function renderLists(){
  <form class="addf" data-form="todo"><input id="todoIn" name="entry" maxlength="80" placeholder="Add a job — e.g. Book boiler service" autocomplete="off" aria-label="Add a job"><button class="btn pri">Add</button></form>
  <div class="opts">${chips('twho',[...S.members.map(m=>[m.id,m.name]),['all','Anyone']],tWho).replace('class="chips"','class="chips" aria-label="Who"')}${chips('twhen',[['today','Today'],['tomorrow','Tomorrow'],['week','This week'],['none','Whenever']],tWhen)}</div>
  ${tg.map(([n,items,cl])=>`<div class="lgrp${cl?' '+cl:''}"><span>${n}</span><span>${items.length}</span></div>${items.map(x=>tRow(x,n==='Coming up'||n==='Overdue')).join('')}`).join('')}
- ${!todos.length?'<p class="empty">Nothing to do. Lucky you!</p>':''}</div></section>`;
+ ${!todos.length?'<p class="empty">Nothing to do. Lucky you!</p>':''}</div></section></div>`;
+}
+const TEMPLATES={holiday:['Passports','Travel insurance','Tickets & boarding passes','Phone chargers','Adaptor plugs','Suncream','Sunglasses','Swimwear','Toothbrushes & toothpaste','Medicines & plasters','Pyjamas','Underwear & socks','Books & games for the journey','Snacks for the journey','Empty the fridge','Bins out & lights on timers'],dayout:['Water bottles','Snacks','Coats','Sun hats','Wipes & tissues','Phone charged','Change of clothes']};
+function listBar(){
+ const sel=S.listSel||'main';
+ return `<div class="lbar scroll"><button class="ltab${sel==='main'?' on':''}" data-act="listsel" data-id="main">Shopping &amp; to-do</button>${S.lists.map(L=>{const left=L.items.filter(i=>!i.done).length;return `<button class="ltab${sel===L.id?' on':''}" data-act="listsel" data-id="${L.id}">${esc(L.name)}<span>${left}</span></button>`}).join('')}<button class="ltab add" data-act="listnew">+ New list</button></div>`;
+}
+function renderCustom(L){
+ const open=L.items.filter(i=>!i.done),done=L.items.filter(i=>i.done);
+ const row=i=>`<div class="li2${i.done?' done':''}"><button class="tick" data-act="litick" data-id="${i.id}" aria-label="Tick ${esc(i.text)}"><span>${CHECK}</span></button><button class="lt" data-act="litick" data-id="${i.id}">${esc(i.text)}</button><button class="x" data-act="lidel" data-id="${i.id}" aria-label="Remove ${esc(i.text)}">${XI}</button></div>`;
+ $('#v-lists').innerHTML=listBar()+`<div class="lgrid one"><section class="panel"><div class="ph"><h2>${esc(L.name)}</h2><span class="hint" style="margin:0">${done.length} of ${L.items.length} done</span><span class="sp"></span>${done.length?'<button class="btn sm" data-act="listreset">Untick all</button>':''}<button class="btn sm" data-act="listren">Rename</button><button class="btn sm danger" data-act="listdel">Delete list</button></div><div class="pb">
+ <form class="addf" data-form="custom"><input id="custIn" name="entry" maxlength="400" placeholder="Add items — separate several with commas" autocomplete="off" aria-label="Add items"><button class="btn pri">Add</button></form>
+ ${L.items.length?`<div class="bar" style="--c:#6F9473;margin:.4rem 0 .6rem"><i style="width:${done.length/L.items.length*100}%"></i></div>`:''}
+ <div class="ccols">${open.map(row).join('')}</div>${!L.items.length?'<p class="empty">Empty list — add the first item above.</p>':''}
+ ${done.length?`<div class="lgrp"><span>Done</span><span>${done.length}</span></div><div class="ccols">${done.map(row).join('')}</div>`:''}</div></section></div>`;
+}
+const curList=()=>S.lists.find(x=>x.id===S.listSel);
+function newListModal(){
+ openModal(`<h2>New list</h2><label>Name<input name="title" maxlength="30" placeholder="e.g. Cornwall packing" autocomplete="off"></label>
+ <div class="fl">Start with</div>${chips('tpl',[['blank','Empty list'],['holiday','Holiday packing'],['dayout','Day out']],'blank')}${actions('Create list')}`,f=>{
+  const n=need(f.elements.title);if(!n)return false;const t=chipVal(f,'tpl');
+  const L={id:uid(),name:n,items:(TEMPLATES[t]||[]).map(x=>({id:uid(),text:x,done:false}))};
+  S.lists.push(L);S.listSel=L.id;save();render();toast('List created');
+ });
 }
 function addShop(raw){
  const items=raw.split(/[,\n]/).map(x=>x.trim().slice(0,60)).filter(Boolean);let added=0,dup=0;
@@ -823,7 +856,7 @@ function setupAuto(){clearInterval(autoT);if(S.sync.auto)autoT=setInterval(syncN
 
 /* ---------- cloud sync (encrypted file in the family's GitHub repo) ---------- */
 const BR='family-data',CPATH='data/family.enc';
-const SHARED=['members','recurring','skips','events','chores','done','lastReset','balances','rewards','log','meals','favs','dinnerTime','feeds','relay','auto','shop','shopHist','todos'];
+const SHARED=['members','recurring','skips','events','chores','done','lastReset','balances','rewards','log','meals','favs','dinnerTime','feeds','relay','auto','shop','shopHist','todos','lists'];
 const SYNCK={feeds:'feeds',relay:'relay',auto:'auto'};
 function shared(){const o={};SHARED.forEach(k=>{o[k]=SYNCK[k]?S.sync[SYNCK[k]]:S[k]});return JSON.parse(JSON.stringify(o))}
 function applyShared(o){SHARED.forEach(k=>{if(o[k]===undefined)return;if(SYNCK[k])S.sync[SYNCK[k]]=o[k];else S[k]=o[k]});S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))})}
@@ -977,6 +1010,13 @@ document.addEventListener('click',e=>{
   case 'cloudoff':confirmModal('Disconnect this device?','This device keeps its current data but stops syncing. The family copy in the cloud is not affected.','Disconnect',()=>{C={};saveC();setCloud();render();toast('Cloud sync off on this device')});break;
   case 'meal':mealModal(b.dataset.date);break;
   case 'shoptick':{const i=S.shop.find(x=>x.id===id);if(!i)break;i.done=!i.done;i.at=Date.now();if(i.done){const k=i.text.toLowerCase();S.shopHist[k]=(S.shopHist[k]||0)+1}save();renderLists();break}
+  case 'listsel':S.listSel=id;save();renderLists();break;
+  case 'listnew':newListModal();break;
+  case 'litick':{const L=curList(),i=L&&L.items.find(x=>x.id===id);if(!i)break;i.done=!i.done;save();renderLists();break}
+  case 'lidel':{const L=curList();if(L){L.items=L.items.filter(x=>x.id!==id);save();renderLists()}break}
+  case 'listreset':{const L=curList();if(L){L.items.forEach(x=>{x.done=false});save();renderLists();toast('All unticked — ready to reuse')}break}
+  case 'listren':{const L=curList();if(!L)break;openModal(`<h2>Rename list</h2><label>Name<input name="title" maxlength="30" value="${esc(L.name)}" autocomplete="off"></label>${actions('Save')}`,f=>{const n=need(f.elements.title);if(!n)return false;L.name=n;save();render()});break}
+  case 'listdel':{const L=curList();if(!L)break;confirmModal(`Delete “${L.name}”?`,`The list and its ${L.items.length} item${L.items.length===1?'':'s'} are removed from every device. This can't be undone.`,'Delete list',()=>{S.lists=S.lists.filter(x=>x.id!==L.id);S.listSel='main';save();render();toast('List deleted')});break}
   case 'shopdel':S.shop=S.shop.filter(x=>x.id!==id);save();renderLists();break;
   case 'shopre':addShop(b.dataset.v);break;
   case 'shopclear':S.shop=S.shop.filter(x=>!x.done);save();renderLists();toast('Cleared');break;
@@ -995,6 +1035,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();
+ if(e.target.dataset.form==='custom'){const L=curList(),inp=e.target.elements.entry;if(L&&inp.value.trim()){inp.value.split(/[,\n]/).map(x=>x.trim().slice(0,80)).filter(Boolean).forEach(x=>L.items.push({id:uid(),text:cap(x),done:false}));save();renderLists()}const n=$('#custIn');if(n)n.focus();return}
  if(e.target.dataset.form==='shop'){const inp=e.target.elements.entry;if(inp.value.trim()){addShop(inp.value);}const n=$('#shopIn');if(n)n.focus();return}
  if(e.target.dataset.form==='todo'){const v=e.target.elements.entry.value.trim();if(!v){e.target.elements.entry.classList.add('err');return}
   S.todos.push({id:uid(),text:cap(v),who:tWho,due:whenDate(tWhen),done:false});save();render();const n=$('#todoIn');if(n)n.focus();return}
@@ -1018,7 +1059,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-29.12';
+const APP_VERSION='2026-11-29.13';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
