@@ -620,28 +620,52 @@ function icsTime(v){
  if(m[6]){const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));return{date:fmtKey.format(d),time:tFmt.format(d)}}
  return{date:`${m[1]}-${m[2]}-${m[3]}`,time:`${m[4]}:${m[5]}`};
 }
+const WD=['SU','MO','TU','WE','TH','FR','SA'];
+const dim=k=>new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7),0)).getUTCDate();
+function nthOk(k,spec){const m=spec.match(/^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/);if(!m||dowOf(k)!==WD.indexOf(m[2]))return false;if(!m[1])return true;
+ const n=+m[1],d=+k.slice(8);return n>0?Math.ceil(d/7)===n:Math.ceil((dim(k)-d+1)/7)===-n}
+function ruleHit(R,start,k){
+ const iv=+R.INTERVAL||1,dd=dayDiff(start,k);if(dd<0)return false;
+ const by=R.BYDAY?R.BYDAY.split(','):null,bmd=R.BYMONTHDAY?R.BYMONTHDAY.split(',').map(Number):null,bm=R.BYMONTH?R.BYMONTH.split(',').map(Number):null;
+ const mo=+k.slice(5,7),md=+k.slice(8),months=(+k.slice(0,4)-+start.slice(0,4))*12+mo-+start.slice(5,7);
+ if(bm&&!bm.includes(mo))return false;
+ const dayOk=()=>bmd?bmd.some(x=>x>0?x===md:dim(k)+x+1===md):by?by.some(sp=>nthOk(k,sp)):null;
+ switch(R.FREQ){
+  case 'DAILY':return dd%iv===0&&(by?by.some(sp=>nthOk(k,sp.slice(-2))):true)&&(!bmd||dayOk());
+  case 'WEEKLY':{const days=by?by.map(x=>WD.indexOf(x.slice(-2))):[dowOf(start)];return days.includes(dowOf(k))&&Math.floor((dd+dowOf(start))/7)%iv===0}
+  case 'MONTHLY':{if(months%iv)return false;const o=dayOk();return o===null?md===+start.slice(8):o}
+  case 'YEARLY':{if((+k.slice(0,4)-+start.slice(0,4))%iv)return false;if(!bm&&mo!==+start.slice(5,7))return false;const o=dayOk();return o===null?md===+start.slice(8):o}
+ }
+ return false;
+}
 function parseICS(txt,member){
- const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),evs=[];let cur=null;
+ const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),evs=[];let cur=null,depth=0;
  for(const ln of lines){
-  if(ln==='BEGIN:VEVENT'){cur={};continue}if(ln==='END:VEVENT'){if(cur)evs.push(cur);cur=null;continue}if(!cur)continue;
+  if(ln==='BEGIN:VEVENT'){cur={ex:[]};depth=0;continue}
+  if(ln==='END:VEVENT'){if(cur)evs.push(cur);cur=null;continue}
+  if(!cur)continue;
+  if(ln.startsWith('BEGIN:')){depth++;continue}if(ln.startsWith('END:')){depth--;continue}if(depth>0)continue; // skip VALARM etc.
   const i=ln.indexOf(':');if(i<0)continue;const name=ln.slice(0,i).split(';')[0].toUpperCase(),val=ln.slice(i+1);
   if(name==='SUMMARY')cur.title=val.replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ');
   else if(name==='DTSTART')cur.s=icsTime(val);else if(name==='DTEND')cur.e=icsTime(val);
-  else if(name==='RRULE')cur.rr=val;else if(name==='STATUS')cur.st=val;
+  else if(name==='RRULE')cur.rr=val;else if(name==='STATUS')cur.st=val.toUpperCase();
+  else if(name==='UID')cur.uid=val;else if(name==='RECURRENCE-ID')cur.rid=icsTime(val);
+  else if(name==='EXDATE')val.split(',').forEach(v=>{const t=icsTime(v);if(t)cur.ex.push(t.date)});
  }
- const t=todayKey(),out=[];
+ // instances moved or cancelled individually replace that date in their series
+ const moved={};evs.forEach(e=>{if(e.rid&&e.uid)(moved[e.uid]=moved[e.uid]||[]).push(e.rid.date)});
+ const t=todayKey(),win=[0,1,2,3,4,5,6].map(i=>addDays(t,i)),wend=win[6],out=[];
  for(const e of evs){
   if(!e.s||e.st==='CANCELLED')continue;
   const base={title:e.title||'Busy',time:e.s.time,end:e.e&&e.e.time&&e.e.date===e.s.date?e.e.time:'',member};
-  const win=[0,1,2,3,4,5,6].map(i=>addDays(t,i));const hits=new Set();
-  if(e.rr){
-   const R=Object.fromEntries(e.rr.split(';').map(p=>p.split('='))),iv=+R.INTERVAL||1,until=R.UNTIL?(icsTime(R.UNTIL)||{}).date||'9999':'9999';
-   const by=R.BYDAY?R.BYDAY.split(',').map(d=>['SU','MO','TU','WE','TH','FR','SA'].indexOf(d.slice(-2))):null;
-   win.forEach(k=>{if(k<e.s.date||k>until)return;const dd=dayDiff(e.s.date,k);
-    if(R.FREQ==='DAILY'&&dd%iv===0)hits.add(k);
-    else if(R.FREQ==='WEEKLY'&&(by||[dowOf(e.s.date)]).includes(dowOf(k))&&Math.floor((dd+dowOf(e.s.date))/7)%iv===0)hits.add(k);
-    else if(R.FREQ==='MONTHLY'&&!by&&k.slice(8)===e.s.date.slice(8))hits.add(k);
-    else if(R.FREQ==='YEARLY'&&k.slice(5)===e.s.date.slice(5))hits.add(k);});
+  const hits=new Set(),skip=new Set([...e.ex,...(!e.rid&&e.uid&&moved[e.uid]||[])]);
+  if(e.rr&&!e.rid){
+   const R=Object.fromEntries(e.rr.split(';').map(p=>p.split('=')));
+   const until=R.UNTIL?(icsTime(R.UNTIL)||{}).date||'9999':'9999';
+   if(R.COUNT){ // walk from the first occurrence so the count is exact
+    let n=0,k=e.s.date,guard=0;const max=+R.COUNT;
+    while(n<max&&k<=wend&&k<=until&&guard++<40000){if(ruleHit(R,e.s.date,k)){n++;if(k>=t&&!skip.has(k))hits.add(k)}k=addDays(k,1)}
+   }else win.forEach(k=>{if(k>=e.s.date&&k<=until&&!skip.has(k)&&ruleHit(R,e.s.date,k))hits.add(k)});
   }else{
    const last=!e.s.time&&e.e&&e.e.date>e.s.date?addDays(e.e.date,-1):e.s.date;
    win.forEach(k=>{if(k>=e.s.date&&k<=last)hits.add(k)});
