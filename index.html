@@ -261,6 +261,20 @@ input.err{border-color:#C4473A}
 .row input.star-in::-webkit-inner-spin-button,.row input.star-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .row input.star-in+.sv{margin-left:-.45rem}
 .row input[data-chorename]{padding:0 .5rem;min-width:0}
+.ev.todo{background:var(--card);border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-left:.45rem solid var(--c)}
+.tdo{display:flex!important;align-items:center;gap:.45rem}
+.tdo small{display:inline!important;font-size:.85rem!important;color:var(--deep)!important}
+.tdo small.over,.wtodo b{color:#B3392B!important}
+.circ{display:inline-block;width:1.25rem;height:1.25rem;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--mute) 60%,var(--line));flex:none;vertical-align:-.2rem;margin-right:.3rem}
+.wtodo{border:2px dashed var(--line);border-left:.35rem solid var(--c)}
+.wtodo b{display:flex;align-items:center}
+.kidtodo{grid-column:1/-1;background:var(--bg);border-radius:22px;padding:1rem 1.1rem}
+.kth{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}.kth b{font-size:1.3rem;font-weight:900}.kth span{color:var(--mute);font-weight:800;font-size:.9rem}
+.addf.sm input{min-height:max(48px,3rem);font-size:max(16px,1.05rem);background:var(--card)}.addf.sm .btn{min-height:max(48px,3rem)}
+.kidtodo .li2{border-color:color-mix(in srgb,var(--line) 70%,var(--card))}
+.kids.solo{grid-template-columns:minmax(0,1fr)}
+.kids.solo .cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
+.kids.solo .balbox{flex-direction:row;align-items:center}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -479,12 +493,23 @@ function evRow(e){
  const m=mem(e.member);
  return `<button class="ev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><span class="et">${e.time?esc(e.time):'All day'}${e.end?`<small>to ${esc(e.end)}</small>`:''}</span><span class="en">${esc(e.title)}${e.src==='rec'?'<i>Weekly</i>':e.src==='sync'?'<i>Synced</i>':''}${e.loc?`<small class="eloc">${esc(e.loc)}</small>`:''}${e.notes?'<i class="hasn">Notes</i>':''}</span><span class="who">${esc(m.name)}${e.src==='sync'&&feedName(e.feed)?' – '+esc(feedName(e.feed)):''}</span></button>`;
 }
+const dueTxt=d=>{if(!d)return '';const t=todayKey();return d<t?'Overdue · '+lab(d).short+' '+lab(d).dm:d===t?'Today':d===addDays(t,1)?'Tomorrow':lab(d).short+' '+lab(d).dm};
+function todosOn(k){const t=todayKey();return S.todos.filter(x=>!x.done&&x.due&&(x.due===k||(k===t&&x.due<t))).filter(x=>!S.filter||x.who===S.filter||!x.who||x.who==='all')}
+function todoCalRow(x,k){const m=x.who&&x.who!=='all'?mem(x.who):null,over=x.due<todayKey();
+ return `<button class="ev todo m-${m?m.id:'all'}" data-act="todotick" data-id="${x.id}" aria-label="Mark done: ${esc(x.text)}"><span class="et tdo"><i class="circ"></i><small${over?' class="over"':''}>${over?'Overdue':'To do'}</small></span><span class="en">${esc(x.text)}</span>${m?`<span class="who">${esc(m.name)}</span>`:''}</button>`}
+function todoBlock(){
+ const t=todayKey(),open=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),shown=open.slice(0,8);
+ return `<div class="kidtodo"><div class="kth"><b>Things to do</b><span>${open.length} open</span><span class="sp"></span><button class="btn sm" data-act="tab" data-id="lists">Open list</button></div>
+ <form class="addf sm" data-form="todo"><input id="todoInD" name="entry" maxlength="80" placeholder="Add a job for today" autocomplete="off" aria-label="Add a job"><button class="btn pri sm">Add</button></form>
+ ${shown.map(x=>{const m=x.who&&x.who!=='all'?mem(x.who):null,dt=dueTxt(x.due);return `<div class="li2 trow"><button class="tick" data-act="todotick" data-id="${x.id}" aria-label="Tick ${esc(x.text)}"><span>${CHECK}</span></button><button class="lt" data-act="todoedit" data-id="${x.id}">${esc(x.text)}${dt?`<small${x.due<t?' class="over"':''}>${dt}</small>`:''}</button>${m?`<span class="who m-${m.id}">${esc(m.name)}</span>`:'<span></span>'}<span></span></div>`}).join('')||'<p class="empty" style="padding:.6rem 0">All done!</p>'}
+ ${open.length>8?`<p class="hint" style="margin:.5rem 0 0">+ ${open.length-8} more in Lists</p>`:''}</div>`;
+}
 function renderWeek(){
  const off=Math.max(0,Math.min(3,S.weekOff||0)),t=todayKey(),start=addDays(t,off*7),days=[0,1,2,3,4,5,6].map(i=>addDays(start,i));
  const a=lab(days[0]),z=lab(days[6]);
  const col=k=>{const i=dayDiff(t,k),L=lab(k),evs=eventsOn(k),ml=S.meals[k],c=ml&&ml.cook&&ml.cook!=='all'?mem(ml.cook):null;
   const card=e=>{const m=mem(e.member);return `<button class="wev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><b>${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):'All day'}</b><span>${esc(e.title)}</span><small>${esc(m.name)}${e.src==='sync'&&feedName(e.feed)?' – '+esc(feedName(e.feed)):''}${e.notes?' · Notes':''}</small></button>`};
-  return `<div class="wcol${i===0?' today':''}"><div class="wh"><b>${i===0?'Today':i===1?'Tomorrow':L.short}</b><span>${L.dm}</span></div><div class="wlist">${evs.map(card).join('')||'<p class="wnone">Free</p>'}</div>
+  return `<div class="wcol${i===0?' today':''}"><div class="wh"><b>${i===0?'Today':i===1?'Tomorrow':L.short}</b><span>${L.dm}</span></div><div class="wlist">${todosOn(k).map(x=>{const m=x.who&&x.who!=='all'?mem(x.who):null;return `<button class="wev wtodo m-${m?m.id:'all'}" data-act="todotick" data-id="${x.id}"><b><i class="circ"></i>${x.due<t?'Overdue':'To do'}</b><span>${esc(x.text)}</span>${m?`<small>${esc(m.name)}</small>`:''}</button>`}).join('')}${evs.map(card).join('')||(todosOn(k).length?'':'<p class="wnone">Free</p>')}</div>
   <button class="wmeal${ml&&ml.title?'':' empty'} m-${c?c.id:'all'}" data-act="meal" data-date="${k}">${FORK}<span>${ml&&ml.title?esc(ml.title):'Plan dinner'}</span></button></div>`};
  $('#weekPanel').innerHTML=`<div class="ph"><h2>${a.dm} – ${z.dm}</h2><div class="seg" role="group" aria-label="Calendar view"><button data-act="calview" data-id="list">List</button><button class="on" data-act="calview" data-id="week">Week</button></div>
  <button class="btn sm" data-act="weekgo" data-n="-1"${off?'':' disabled'} aria-label="Previous week">◀</button>${off?'<button class="btn sm" data-act="weekgo" data-n="0">This week</button>':''}<button class="btn sm" data-act="weekgo" data-n="1"${off<3?'':' disabled'} aria-label="Next week">▶</button>
@@ -498,11 +523,11 @@ function renderDash(){
  const cb=$('#calBody'),st=cb.scrollTop,t=todayKey();let h='';
  for(let i=0;i<7;i++){
   const k=addDays(t,i),L=lab(k),rows=eventsOn(k).map(e=>({t:e.time||'',h:evRow(e)}));
-  rows.push({t:S.dinnerTime||'18:00',h:mealRow(k)});rows.sort((a,b)=>a.t.localeCompare(b.t));
+  rows.push({t:S.dinnerTime||'18:00',h:mealRow(k)});rows.unshift(...todosOn(k).map(x=>({t:'',h:todoCalRow(x,k)})));rows.sort((a,b)=>a.t.localeCompare(b.t));
   h+=`<section class="day${i?'':' today'}"><div class="dl"><b>${i===0?'Today':i===1?'Tomorrow':L.dow}</b><span>${i<2?L.short+' ':''}${L.dm}</span></div><div class="evs">${rows.map(r=>r.h).join('')}</div></section>`;
  }
  cb.innerHTML=h;cb.scrollTop=st;
- const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=kids().map(kidCard).join('')||'<p class="none">No children yet — add one in Settings → Family.</p>';kb.scrollTop=ks;
+ const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=(kids().map(kidCard).join('')||'<p class="none">No children yet — add one in Settings → Family.</p>')+todoBlock();kb.classList.toggle('solo',kids().length===1);kb.scrollTop=ks;
 }
 function mealRow(k){
  const ml=S.meals[k];
@@ -1065,7 +1090,7 @@ document.addEventListener('click',e=>{
   case 'shopclear':S.shop=S.shop.filter(x=>!x.done);save();renderLists();toast('Cleared');break;
   case 'shopcopy':{const open=S.shop.filter(i=>!i.done);const txt='Shopping list\n'+CAT_ORDER.map(c=>{const it=open.filter(i=>catOf(i.text)===c);return it.length?'\n'+c+'\n'+it.map(i=>'- '+i.text).join('\n'):''}).join('')+'\n';
    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('List copied — paste it into a message'),()=>toast("Couldn't copy here"));break}
-  case 'todotick':{const x=S.todos.find(y=>y.id===id);if(!x)break;x.done=!x.done;x.at=Date.now();save();render();if(x.done&&!reduce){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,x.who||'all')}break}
+  case 'todotick':{const x=S.todos.find(y=>y.id===id);if(!x)break;const r=b.getBoundingClientRect();x.done=!x.done;x.at=Date.now();save();render();if(x.done){if(!reduce)burst(r.left+r.width/2,r.top+r.height/2,x.who||'all');toast('Done: '+x.text)}break}
   case 'todoedit':todoModal(id);break;
   case 'tododel':S.todos=S.todos.filter(y=>y.id!==id);if(!$('#modal').hidden)closeModal();save();render();break;
   case 'todoclear':S.todos=S.todos.filter(y=>!y.done);save();render();break;
@@ -1081,7 +1106,7 @@ document.addEventListener('submit',e=>{
  if(e.target.dataset.form==='custom'){const L=curList(),inp=e.target.elements.entry;if(L&&inp.value.trim()){inp.value.split(/[,\n]/).map(x=>x.trim().slice(0,80)).filter(Boolean).forEach(x=>L.items.push({id:uid(),text:cap(x),done:false}));save();renderLists()}const n=$('#custIn');if(n)n.focus();return}
  if(e.target.dataset.form==='shop'){const inp=e.target.elements.entry;if(inp.value.trim()){addShop(inp.value);}const n=$('#shopIn');if(n)n.focus();return}
  if(e.target.dataset.form==='todo'){const v=e.target.elements.entry.value.trim();if(!v){e.target.elements.entry.classList.add('err');return}
-  S.todos.push({id:uid(),text:cap(v),who:tWho,due:whenDate(tWhen),done:false});save();render();const n=$('#todoIn');if(n)n.focus();return}
+  const fromDash=e.target.elements.entry.id==='todoInD';S.todos.push({id:uid(),text:cap(v),who:fromDash?'all':tWho,due:fromDash?todayKey():whenDate(tWhen),done:false});save();render();const n=$(fromDash?'#todoInD':'#todoIn');if(n)n.focus();return}
  if(e.target.dataset.form==='fav'){const inp=e.target.elements.fav,v=inp.value.trim();if(!v){inp.classList.add('err');return}
   if(!S.favs.some(x=>x.toLowerCase()===v.toLowerCase()))S.favs.push(v);save();render();toast('Added to favourites');return}
  if(onSub&&onSub(e.target)!==false)closeModal();
@@ -1104,7 +1129,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-30.3';
+const APP_VERSION='2026-11-30.4';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
