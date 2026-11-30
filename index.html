@@ -257,6 +257,10 @@ input.err{border-color:#C4473A}
 .wmeal{display:flex;align-items:center;gap:.4rem;width:100%;min-height:48px;border:2px solid var(--line);border-left:.35rem solid var(--c);border-radius:10px;background:var(--card);padding:.4rem .5rem;text-align:left;font-weight:800;font-size:.92rem;line-height:1.2}
 .wmeal svg{width:1.15rem;height:1.15rem;flex:none;color:var(--deep)}
 .wmeal.empty{border-style:dashed;border-left-style:solid;color:var(--mute);background:none}
+.row input.star-in{width:3.2rem;flex:none;padding:0 .2rem;text-align:center;background:var(--bg);-moz-appearance:textfield;appearance:textfield}
+.row input.star-in::-webkit-inner-spin-button,.row input.star-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.row input.star-in+.sv{margin-left:-.45rem}
+.row input[data-chorename]{padding:0 .5rem;min-width:0}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -671,7 +675,7 @@ function renderSettings(){
  const s=S.sync;
  $('#v-settings').innerHTML=`<div class="sgrid">
  <section class="card"><h2>Family</h2>${S.members.map(m=>`<div class="row m-${m.id}"><span class="dot lg"></span><input class="grow" data-name="${m.id}" value="${esc(m.name)}" maxlength="16" aria-label="${m.kid?'Child':'Adult'} name">${m.kid?`<button class="x" data-act="delkid" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">${XI}</button>`:''}</div>`).join('')}${kids().length<4?'<button class="btn" data-act="addkid">+ Add child</button>':''}<p class="hint">Tap a name to change it. Tap × to remove a child.</p></section>
- <section class="card"><h2>Chores</h2>${kids().map(id=>`<h3 class="m-${id}"><span class="dot"></span>${esc(mem(id).name)}</h3>${S.chores.filter(c=>c.child===id).sort((a,b)=>b.stars-a.stars||a.title.localeCompare(b.title)).map(c=>`<div class="row"><input class="grow" data-chorename="${c.id}" value="${esc(c.title)}" maxlength="40" aria-label="Chore name"><input class="cost-in" type="number" inputmode="numeric" min="1" max="50" data-chorestars="${c.id}" value="${c.stars}" aria-label="Stars for ${esc(c.title)}"><span class="sv">${STAR}</span><button class="x" data-act="delchore" data-id="${c.id}" aria-label="Remove chore">${XI}</button></div>`).join('')||'<p class="hint">No chores.</p>'}`).join('')}<button class="btn" data-act="addchore">+ Add Chore</button></section>
+ <section class="card"><h2>Chores</h2>${kids().map(id=>`<h3 class="m-${id}"><span class="dot"></span>${esc(mem(id).name)}</h3>${S.chores.filter(c=>c.child===id).sort((a,b)=>b.stars-a.stars||a.title.localeCompare(b.title)).map(c=>`<div class="row"><input class="grow" data-chorename="${c.id}" value="${esc(c.title)}" maxlength="40" aria-label="Chore name"><input class="star-in" type="number" inputmode="numeric" min="1" max="50" data-chorestars="${c.id}" value="${c.stars}" aria-label="Stars for ${esc(c.title)}"><span class="sv">${STAR}</span><button class="x" data-act="delchore" data-id="${c.id}" aria-label="Remove chore">${XI}</button></div>`).join('')||'<p class="hint">No chores.</p>'}`).join('')}<button class="btn" data-act="addchore">+ Add Chore</button></section>
  <section class="card"><h2>Rewards</h2>${S.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.title)}</span><input class="cost-in" type="number" inputmode="numeric" min="1" max="999" data-cost="${r.id}" value="${r.cost}" aria-label="Star cost"><span class="sv">${STAR}</span><button class="x" data-act="delreward" data-id="${r.id}" aria-label="Remove reward">${XI}</button></div>`).join('')}<button class="btn" data-act="addreward">+ Add Reward</button></section>
  <section class="card"><h2>Star balances</h2>${kids().map(id=>`<div class="row m-${id}"><span class="av sm">${esc(ini(mem(id)))}</span><span class="grow">${esc(mem(id).name)}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="-1" aria-label="Remove one star">−1</button><span class="bnum">${S.balances[id]||0}</span><button class="btn sm" data-act="adj" data-id="${id}" data-n="1" aria-label="Add one star">+1</button><button class="btn sm" data-act="adj" data-id="${id}" data-n="5" aria-label="Add five stars">+5</button></div>`).join('')}<p class="hint">For corrections and bonus stars. Edit chore names and star values in the Chores card. Chores untick themselves at midnight; stars are kept.</p></section>
  <section class="card"><h2>Calendar &amp; screen</h2><button class="btn" data-act="sync" style="margin-top:0">Calendar Sync Settings</button><p class="hint">${esc(s.status)}${s.auto?' Auto-refresh is on.':''}</p>
@@ -1100,7 +1104,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-11-30.2';
+const APP_VERSION='2026-11-30.3';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
