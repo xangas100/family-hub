@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{font-size:clamp(14px,.94vw,20px);height:100%}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 1rem/1.4 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 1rem/1.4 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 input,select{user-select:text;-webkit-user-select:text}
@@ -277,6 +277,40 @@ input.err{border-color:#C4473A}
 .kids.solo{grid-template-columns:minmax(0,1fr)}
 .kids.solo .cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
 .kids.solo .balbox{flex-direction:row;align-items:center}
+:root[data-night]{color-scheme:dark;--bg:#12100E;--card:#1C1916;--ink:#D8D0C5;--mute:#8E857A;--line:#2C2824}
+.tab.tmr{padding:0 1rem}.tab.tmr svg{width:1.6rem;height:1.6rem}
+.strip{display:flex;gap:.6rem;flex-wrap:wrap;padding:0 2rem .9rem}
+.schip{display:inline-flex;align-items:center;gap:.5rem;min-height:max(44px,2.8rem);padding:0 .5rem 0 1rem;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800}
+.schip b{font-weight:900;color:var(--mute)}.schip svg{width:1.4rem;height:1.4rem}
+.schip.cd,.schip.bday{padding-right:1rem}.schip.now{background:var(--ink);color:var(--bg)}.schip.now b{color:var(--bg)}
+.schip.timer{background:#2B2620;color:#FAF8F5}.schip.timer b{color:#EDB21C;font-variant-numeric:tabular-nums;min-width:3.2rem}
+.sx{width:max(40px,2.4rem);height:max(40px,2.4rem);border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;opacity:.7}.sx svg{width:1rem;height:1rem}
+.alarm{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:rgba(43,38,32,.88);display:grid;place-items:center;animation:pulse 1.2s ease-in-out infinite}
+.alarm>div{background:var(--card);color:var(--ink);border-radius:28px;padding:2.5rem 3rem;display:grid;justify-items:center;gap:1.2rem;text-align:center}
+.alarm svg{width:4rem;height:4rem;color:#C4663F}.alarm b{font-size:2.6rem;font-weight:900}.alarm .btn{min-height:4rem;font-size:1.4rem;padding:0 3rem}
+@keyframes pulse{50%{background:rgba(196,102,63,.85)}}
+.tpre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.tbtn{min-height:5rem;border:2px solid var(--line);border-radius:18px;background:var(--card);display:grid;place-content:center;gap:.1rem}.tbtn b{font-size:1.5rem;font-weight:900}.tbtn span{color:var(--mute);font-weight:800}
+.trow3{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.6rem}
+.tleft{font-variant-numeric:tabular-nums;font-size:1.2rem}
+.pinwrap{display:grid;justify-items:center;text-align:center}
+.pdots{display:flex;gap:1rem;margin:.6rem 0 1.4rem}.pdots i{width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid var(--ink)}.pdots i.on{background:var(--ink)}
+.pdots.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,5rem);gap:.8rem}.pad button{height:5rem;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:1.7rem;font-weight:900}.pad .pmut{font-size:1rem;color:var(--mute);border-color:transparent;background:none}
+.linkbtn{margin-top:1rem;border:0;background:none;color:var(--mute);font-weight:800;text-decoration:underline;min-height:44px}
+.lact{display:flex;gap:.4rem}
+.streak{margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;background:var(--card);border-radius:999px;padding:.35rem .8rem;font-weight:900;color:#B4561F;font-size:.95rem}.streak svg{width:1.2rem;height:1.2rem}
+.wsum{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;background:var(--card);border-radius:16px;padding:.7rem 1rem;font-weight:800}.wsum b{font-weight:900}.wsum span{display:inline-flex;align-items:center;gap:.25rem;color:var(--deep)}.wsum svg{width:1.1rem;height:1.1rem}
+.routine{background:var(--card);border-radius:18px;padding:.8rem}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;margin-bottom:.5rem}.rh b{font-weight:900;font-size:1.1rem}.rh span{color:var(--deep);font-weight:800;font-size:.92rem}
+.rgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:.4rem}
+.rt{display:flex;align-items:center;gap:.5rem;min-height:3.2rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:.35rem .5rem;text-align:left;font-weight:800}
+.rt .box{width:2rem;height:2rem;border-radius:9px}.rt .box svg{width:1.3rem;height:1.3rem}.rt.done .box{background:var(--c);border-color:var(--c);color:#fff}.rt.done>span:last-child{text-decoration:line-through;color:var(--mute)}
+.notes .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:.6rem}
+.note{position:relative;background:var(--tint);border-radius:6px 6px 18px 6px;padding:.8rem 2.4rem .7rem .9rem;box-shadow:0 2px 6px rgba(60,45,25,.12);transform:rotate(-.6deg)}.note:nth-child(even){transform:rotate(.7deg)}
+.note p{margin:0 0 .4rem;font-weight:800;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}.note small{color:var(--mute);font-weight:700;font-size:.8rem}.note .sx{position:absolute;top:.2rem;right:.2rem}
+.row .sub{display:block;font-size:.85rem;color:var(--mute);font-weight:700}
+.cake{width:1.6rem;height:1.6rem}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -338,8 +372,10 @@ input.err{border-color:#C4473A}
     <button class="tab" data-act="tab" data-id="lists">Lists <span id="badge2" class="badge" hidden></span></button>
     <button class="tab" data-act="tab" data-id="shop">Reward Shop <span id="badge" class="badge" hidden></span></button>
     <button class="tab" data-act="tab" data-id="settings">Settings</button>
+    <button class="tab tmr" data-act="timers" aria-label="Kitchen timers" title="Kitchen timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V9M9 2h6M19 6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </nav>
 </header>
+<div id="strip" class="strip" hidden></div>
 <main>
   <div id="v-dash" class="view dash">
     <section class="panel">
@@ -363,6 +399,7 @@ input.err{border-color:#C4473A}
 </main>
 <div id="modal" class="scrim" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
+<div id="alarm" class="alarm" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V9M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><b id="alarmText">Timer done!</b><button class="btn pri" data-act="talarmoff">Stop</button></div></div>
 <div id="fatal" hidden style="position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:100;background:#B3392B;color:#fff;padding:1rem 1.25rem;border-radius:16px;font:700 16px/1.4 system-ui,sans-serif"></div>
 <script>
 window.onerror=function(m,src,line){var f=document.getElementById('fatal');if(!f)return;f.hidden=false;f.textContent='Family Hub hit a problem: '+m+' (line '+line+'). Device: '+navigator.userAgent;};
@@ -390,6 +427,9 @@ const lab=k=>{const d=new Date(k+'T12:00:00Z');return{dow:DAYS[d.getUTCDay()],sh
 const SV=(p,vb='0 0 24 24',c='')=>`<svg viewBox="${vb}" class="${c}" aria-hidden="true">${p}</svg>`;
 const STAR=SV('<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/>','0 0 24 24','i-star');
 const CHECK=SV('<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>');
+const FLAME=SV('<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5 0-3-1-6 1-9z" fill="#E8742A"/>','0 0 24 24','flame');
+const CAKE=SV('<rect x="4" y="11" width="16" height="9" rx="2" fill="#F2B5C4"/><path d="M4 15c2 1.5 4-1.5 6 0s4-1.5 6 0 4-1.5 4 0" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 11V7" stroke="#B3392B" stroke-width="2"/><path d="M12 3.5c1 1 1 2.2 0 3-1-.8-1-2 0-3z" fill="#EDB21C"/>','0 0 24 24','cake');
+const TIMERI=SV('<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V9M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>');
 const XI=SV('<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>');
 const SUN='<circle cx="32" cy="32" r="11" fill="#F4B63F"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M15 49l4-4M45 19l4-4" stroke="#F4B63F" stroke-width="4" stroke-linecap="round"/>';
 const CLOUD='<path d="M19 50h28a11 11 0 0 0 1-22 15 15 0 0 0-29-2 12 12 0 0 0 0 24z" fill="#DCE2E9" stroke="#AAB6C3" stroke-width="2"/>';
@@ -415,6 +455,9 @@ const RIC=k=>SV(`<g fill="none" stroke="currentColor" stroke-width="3" stroke-li
 const WEEK_MEALS={0:['Soup & crusty bread','dad',''],1:['Spaghetti bolognese','mum',''],2:['Chicken fajitas','dad',''],3:['Fish pie','mum','Defrost the fish in the morning'],4:['Veggie curry & rice','dad',''],5:['Homemade pizza','all','Kids choose the toppings'],6:['Sausage & mash','mum','']};
 const FAVS=['Spaghetti bolognese','Fish pie','Chicken fajitas','Veggie curry & rice','Homemade pizza','Sausage & mash','Shepherd\'s pie','Roast chicken','Jacket potatoes & beans','Salmon, rice & greens','Toad in the hole','Soup & crusty bread'];
 function sampleMeals(t){const o={};for(let i=0;i<7;i++){const k=addDays(t,i),[title,cook,note]=WEEK_MEALS[dowOf(k)];o[k]={title,cook,note}}return o}
+function defRoutines(){const it=a=>a.map(t=>({id:uid(),text:t}));return{
+ m:{name:'Morning routine',from:'06:30',to:'09:00',by:'08:00',bonus:1,items:it(['Get dressed','Eat breakfast','Brush teeth','Shoes & coat on'])},
+ b:{name:'Bedtime routine',from:'18:00',to:'21:00',by:'19:30',bonus:1,items:it(['Bath or shower','Pyjamas on','Brush teeth','Read a story'])}}}
 function seed(){
  const t=todayKey(),d=n=>addDays(t,n);
  return{v:1,tab:'dash',filter:null,kid:'c1',idle:true,
@@ -441,7 +484,7 @@ function seed(){
    {id:'r6',title:'Day Out of Your Choice',cost:100,icon:'gift'}],
   log:[{id:uid(),child:'c2',title:'30 Mins Extra Screen Time',cost:10,ts:Date.now()-20*36e5,done:true}],
   sync:{appleId:'',appPw:'',caldav:'https://caldav.icloud.com',relay:'',feeds:[],auto:false,last:null,status:'Not connected yet.'},
-  weather:null,meals:sampleMeals(t),favs:[...FAVS],dinnerTime:'18:00',shop:[],shopHist:{},todos:[],lists:[]};
+  weather:null,meals:sampleMeals(t),favs:[...FAVS],dinnerTime:'18:00',shop:[],shopHist:{},todos:[],lists:[],notes:[],cds:[],bdays:[],routines:defRoutines(),rdone:{},hist:{},dayStars:{},night:{on:true,from:'20:30',to:'06:30'},pin:null,pinSalt:null};
 }
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -449,7 +492,8 @@ if(!S||S.v!==1)S=seed();
 if(!S.meals)S.meals=sampleMeals(todayKey());
 if(!S.favs)S.favs=[...FAVS];
 if(!S.dinnerTime)S.dinnerTime='18:00';
-if(!S.lists)S.lists=[];if(!S.shop)S.shop=[];if(!S.shopHist)S.shopHist={};if(!S.todos)S.todos=[];
+if(!S.lists)S.lists=[];if(!S.notes)S.notes=[];if(!S.cds)S.cds=[];if(!S.bdays)S.bdays=[];if(!S.routines)S.routines=defRoutines();if(!S.rdone)S.rdone={};if(!S.hist)S.hist={};if(!S.dayStars)S.dayStars={};if(!S.night)S.night={on:true,from:'20:30',to:'06:30'};
+{const cut=addDays(todayKey(),-2),old=addDays(todayKey(),-70);Object.keys(S.rdone).forEach(k=>{if(k.slice(0,10)<cut)delete S.rdone[k]});Object.keys(S.hist).forEach(k=>{if(k<old)delete S.hist[k]})}if(!S.shop)S.shop=[];if(!S.shopHist)S.shopHist={};if(!S.todos)S.todos=[];
 S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))});
 if(!S.samplesCleared){
  const SAMPLE=["Parents' Evening",'Dentist check-up','Grandma & Grandpa visiting','Haircut','Bake for the school cake sale',"Sam's birthday party"];
@@ -469,8 +513,12 @@ const ini=m=>(m.name||'?').trim().charAt(0).toUpperCase()||'?';
 /* ---------- clock & weather ---------- */
 function tick(){
  const n=new Date();$('#clock').textContent=tFmt.format(n);$('#date').textContent=dFmt.format(n);
- const k=todayKey();if(k!==S.lastReset){S.done={};S.lastReset=k;save();render()}
+ const k=todayKey();if(k!==S.lastReset){recordDay(S.lastReset);S.done={};S.dayStars={};S.lastReset=k;save();render()}
+ applyNight();
 }
+function recordDay(d){if(!d)return;const h=S.hist[d]||{};kids().forEach(id=>{const list=S.chores.filter(c=>c.child===id);h[id]={done:list.filter(c=>S.done[c.id]).length,total:list.length,stars:S.dayStars[id]||0}});S.hist[d]=h}
+function inWindow(from,to){const n=tFmt.format(new Date());return from<=to?(n>=from&&n<to):(n>=from||n<to)}
+function applyNight(){const on=!!(S.night&&S.night.on&&inWindow(S.night.from,S.night.to)),r=document.documentElement;if(on!==r.hasAttribute('data-night')){if(on)r.setAttribute('data-night','');else r.removeAttribute('data-night')}}
 function wxInfo(c,day){
  if(c===0)return[day?'sun':'moon','Clear'];if(c===1)return[day?'partly':'moon','Mainly clear'];
  if(c===2)return['partly','Partly cloudy'];if(c===3)return['cloud','Overcast'];if(c===45||c===48)return['fog','Fog'];
@@ -499,6 +547,7 @@ function eventsOn(k){
  S.events.forEach(e=>{if(e.date===k)out.push({...e,src:'one'})});
  S.recurring.forEach(r=>{if(r.dow===dw&&!(S.skips[r.id]||[]).includes(k)&&(!r.from||r.from<=k))out.push({...r,date:k,src:'rec'})});
  S.synced.forEach(e=>{if(e.date===k)out.push({...e,src:'sync'})});
+ S.bdays.forEach(b=>{if(b.md===k.slice(5)){const age=b.year?(+k.slice(0,4)-b.year):0;out.push({id:b.id,title:`${b.name}'s birthday${age>0?' ('+age+')':''}`,date:k,time:'',end:'',member:'all',src:'bday'})}});
  return out.filter(e=>!S.filter||e.member===S.filter||e.member==='all').sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 }
 function evRow(e){
@@ -539,7 +588,7 @@ function renderDash(){
   h+=`<section class="day${i?'':' today'}"><div class="dl"><b>${i===0?'Today':i===1?'Tomorrow':L.dow}</b><span>${i<2?L.short+' ':''}${L.dm}</span></div><div class="evs">${rows.map(r=>r.h).join('')}</div></section>`;
  }
  cb.innerHTML=h;cb.scrollTop=st;
- const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=(kids().map(kidCard).join('')||'<p class="none">No children yet — add one in Settings → Family.</p>')+todoBlock();kb.classList.toggle('solo',kids().length===1);kb.scrollTop=ks;
+ const kb=$('#kids'),ks=kb.scrollTop;kb.innerHTML=(kids().map(kidCard).join('')||'<p class="none">No children yet — add one in Settings → Family.</p>')+notesBlock()+todoBlock();kb.classList.toggle('solo',kids().length===1);kb.scrollTop=ks;
 }
 function mealRow(k){
  const ml=S.meals[k];
@@ -550,17 +599,21 @@ function mealRow(k){
 function kidCard(id){
  const m=mem(id),list=S.chores.filter(c=>c.child===id),dn=list.filter(c=>S.done[c.id]).length,bal=S.balances[id]||0;
  const next=S.rewards.filter(r=>r.cost>bal).sort((a,b)=>a.cost-b.cost)[0];
- return `<div class="kid m-${id}"><div class="kh"><span class="av">${esc(ini(m))}</span><b>${esc(m.name)}</b></div>
+ const st=streakOf(id);
+ return `<div class="kid m-${id}"><div class="kh"><span class="av">${esc(ini(m))}</span><b>${esc(m.name)}</b>${st>1?`<span class="streak" title="Days in a row with every chore done">${FLAME}${st}-day streak</span>`:''}</div>
  <div class="balbox"><div class="bal" id="bal-${id}">${STAR}<b>${bal}</b></div><span>${next?`${next.cost-bal} more for<br>${esc(next.title)}`:'Enough stars for<br>any reward!'}</span></div>
+ ${weekSummary(id)}${routineBlock(id)}
  <div class="cl">${list.map(c=>`<button class="chore${S.done[c.id]?' done':''}" data-act="chore" data-id="${c.id}" aria-pressed="${!!S.done[c.id]}"><span class="box">${CHECK}</span><span class="ct">${esc(c.title)}</span><span class="sv">+${c.stars}${STAR}</span></button>`).join('')||'<p class="none">No chores yet — tap + Add Chore</p>'}</div>
  <div class="kf"><div class="bar"><i style="width:${list.length?dn/list.length*100:0}%"></i></div><span>${dn} of ${list.length} done</span></div></div>`;
 }
 function toggleChore(id,el){
  const c=S.chores.find(x=>x.id===id);if(!c)return;
  const r=el.querySelector('.box').getBoundingClientRect(),on=!S.done[id];
- if(on){S.done[id]=true;S.balances[c.child]=(S.balances[c.child]||0)+c.stars}
- else{delete S.done[id];S.balances[c.child]=Math.max(0,(S.balances[c.child]||0)-c.stars)}
+ if(on){S.done[id]=true;S.balances[c.child]=(S.balances[c.child]||0)+c.stars;S.dayStars[c.child]=(S.dayStars[c.child]||0)+c.stars}
+ else{delete S.done[id];S.balances[c.child]=Math.max(0,(S.balances[c.child]||0)-c.stars);S.dayStars[c.child]=Math.max(0,(S.dayStars[c.child]||0)-c.stars)}
+ const all=S.chores.filter(x=>x.child===c.child),fin=on&&all.length&&all.every(x=>S.done[x.id]);
  save();render();
+ if(fin){const n=streakOf(c.child);setTimeout(()=>toast(n>1?`All chores done — ${n} days in a row!`:'All chores done today!'),200);if(!reduce)for(let i=0;i<3;i++)setTimeout(()=>burst(innerWidth*(.3+.2*i),innerHeight*.4,c.child),i*180)}
  if(on){burst(r.left+r.width/2,r.top+r.height/2,c.child);const b=$('#bal-'+c.child);if(b&&!reduce&&b.animate)b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'})}
 }
 function burst(x,y,who){
@@ -692,19 +745,19 @@ const when=ts=>{const d=new Date(ts),k=keyOf(d),t=tFmt.format(d),td=todayKey();r
 function renderShop(){
  if(!kids().length){$('#v-shop').innerHTML='<section class="panel"><div class="ph"><h2>Reward Shop</h2></div><div class="pb"><p class="none">Add a child in Settings → Family to start earning stars.</p></div></section>';return}
  if(!kids().includes(S.kid))S.kid=kids()[0];
- const k=S.kid,bal=S.balances[k]||0,open=S.log.filter(l=>!l.done).length;
+ const k=S.kid,bal=availStars(k),open=S.log.filter(l=>!l.done&&l.status!=='declined').length,pend=S.log.filter(l=>l.status==='pending').length;
  $('#v-shop').innerHTML=`<section class="panel"><div class="ph"><h2>Reward Shop</h2><span class="hint" style="margin:0">Who's spending stars?</span></div><div class="pb">
- <div class="kpicks">${kids().map(id=>`<button class="kpick m-${id}${id===k?' on':''}" data-act="kid" data-id="${id}" aria-pressed="${id===k}"><span class="av">${esc(ini(mem(id)))}</span><b>${esc(mem(id).name)}</b><span class="bal">${STAR}<b>${S.balances[id]||0}</b></span></button>`).join('')}</div>
+ <div class="kpicks">${kids().map(id=>`<button class="kpick m-${id}${id===k?' on':''}" data-act="kid" data-id="${id}" aria-pressed="${id===k}"><span class="av">${esc(ini(mem(id)))}</span><b>${esc(mem(id).name)}</b><span class="bal">${STAR}<b>${S.balances[id]||0}</b></span></button>`).join('')}</div>${bal<(S.balances[k]||0)?`<p class="hint">${(S.balances[k]||0)-bal} stars are waiting for a parent's OK.</p>`:''}
  <div class="rgrid">${S.rewards.map(r=>{const ok=bal>=r.cost;return `<div class="rw m-${k}"><div class="ri">${RIC(r.icon)}</div><h3>${esc(r.title)}</h3><div class="cost">${STAR}${r.cost} stars</div><div class="bar"><i style="width:${Math.min(100,bal/r.cost*100)}%"></i></div><button class="btn ${ok?'pri':''}" data-act="redeem" data-id="${r.id}"${ok?'':' disabled'}>${ok?'Redeem':`Need ${r.cost-bal} more`}</button></div>`}).join('')||'<p class="none">No rewards yet — add some in Settings.</p>'}</div></div></section>
- <section class="panel"><div class="ph"><h2>For ${esc(mem('mum').name)} &amp; ${esc(mem('dad').name)}</h2><span class="sp"></span>${S.log.some(l=>l.done)?'<button class="btn sm" data-act="clearlog">Clear done</button>':''}</div><div class="pb">
- <p class="hint" style="margin-top:0">${open?`${open} reward${open>1?'s':''} waiting to be given.`:'Nothing waiting. Redeemed rewards appear here.'}</p>
- ${S.log.map(l=>{const m=mem(l.child);return `<div class="li m-${m.id}${l.done?' fin':''}"><span class="av sm">${esc(ini(m))}</span><div><b>${esc(m.name)} redeemed ${esc(l.title)}</b><span>${l.cost} stars · ${when(l.ts)}</span></div>${l.done?'<span class="tag">Given</span>':`<button class="btn sm" data-act="logdone" data-id="${l.id}">Mark given</button>`}</div>`}).join('')}</div></section>`;
+ <section class="panel"><div class="ph"><h2>For ${esc(mem('mum').name)} &amp; ${esc(mem('dad').name)}</h2><span class="sp"></span>${S.log.some(l=>l.done||l.status==='declined')?'<button class="btn sm" data-act="clearlog">Clear done</button>':''}</div><div class="pb">
+ <p class="hint" style="margin-top:0">${pend?`${pend} request${pend>1?'s':''} to approve. `:''}${open-pend>0?`${open-pend} reward${open-pend>1?'s':''} to give.`:''}${!open?'Nothing waiting. Reward requests appear here.':''}</p>
+ ${S.log.map(l=>{const m=mem(l.child),st=l.status||'approved';return `<div class="li m-${m.id}${l.done||st==='declined'?' fin':''}"><span class="av sm">${esc(ini(m))}</span><div><b>${esc(m.name)} ${st==='pending'?'asks for':'redeemed'} ${esc(l.title)}</b><span>${l.cost} stars · ${when(l.ts)}</span></div>${st==='pending'?`<div class="lact"><button class="btn sm" data-act="rdecline" data-id="${l.id}">Decline</button><button class="btn sm pri" data-act="rapprove" data-id="${l.id}">Approve</button></div>`:st==='declined'?'<span class="tag">Declined</span>':l.done?'<span class="tag">Given</span>':`<button class="btn sm" data-act="logdone" data-id="${l.id}">Mark given</button>`}</div>`}).join('')}</div></section>`;
 }
 function redeemModal(rid){
- const r=S.rewards.find(x=>x.id===rid),k=S.kid,m=mem(k),bal=S.balances[k]||0;if(!r||bal<r.cost)return;
- openModal(`<div class="evh m-${k}"><span class="av">${esc(ini(m))}</span><div><h2>Spend ${r.cost} stars?</h2><p><b style="color:var(--ink)">${esc(r.title)}</b></p><p>${esc(m.name)} has ${bal} stars — ${bal-r.cost} left afterwards.</p></div></div><div class="mact"><button type="button" class="btn" data-act="close">Not yet</button><button class="btn pri">Yes, redeem</button></div>`,()=>{
-  S.balances[k]=bal-r.cost;S.log.unshift({id:uid(),child:k,title:r.title,cost:r.cost,ts:Date.now(),done:false});S.log=S.log.slice(0,60);save();render();
-  burst(innerWidth/2,innerHeight/2,k);toast(`Sent to ${mem('mum').name} & ${mem('dad').name}`);
+ const r=S.rewards.find(x=>x.id===rid),k=S.kid,m=mem(k),bal=availStars(k);if(!r||bal<r.cost)return;
+ openModal(`<div class="evh m-${k}"><span class="av">${esc(ini(m))}</span><div><h2>Ask for this reward?</h2><p><b style="color:var(--ink)">${esc(r.title)}</b></p><p>It costs ${r.cost} stars. ${esc(m.name)} has ${bal}. A parent approves it, then the stars are taken.</p></div></div><div class="mact"><button type="button" class="btn" data-act="close">Not yet</button><button class="btn pri">Yes, ask</button></div>`,()=>{
+  S.log.unshift({id:uid(),child:k,title:r.title,cost:r.cost,ts:Date.now(),done:false,status:'pending'});S.log=S.log.slice(0,60);save();render();
+  burst(innerWidth/2,innerHeight/2,k);toast(`Asked ${mem('mum').name} & ${mem('dad').name} — waiting for an OK`);
  });
 }
 
@@ -712,6 +765,16 @@ function redeemModal(rid){
 function renderSettings(){
  const s=S.sync;
  $('#v-settings').innerHTML=`<div class="sgrid">
+ <section class="card"><h2>Parent PIN</h2><p class="hint" style="margin-top:0">${S.pin?'On. Settings, approving rewards, adding chores and resetting chores need the PIN.':'Off. Set a 4-digit PIN to stop the children changing stars, chores or settings.'}</p>${S.pin?'<button class="btn" data-act="pinset" style="margin-top:0">Change PIN</button> <button class="btn danger" data-act="pinoff">Turn off PIN</button>':'<button class="btn pri" data-act="pinset" style="margin-top:0">Set a PIN</button>'}</section>
+ ${['m','b'].map(rk=>{const R=S.routines[rk];return `<section class="card"><h2>${esc(R.name)}</h2>
+  <div class="trow3"><label>Shows from<input type="time" data-rt="${rk}" data-f="from" value="${esc(R.from)}"></label><label>until<input type="time" data-rt="${rk}" data-f="to" value="${esc(R.to)}"></label></div>
+  <div class="trow3"><label>Finish by<input type="time" data-rt="${rk}" data-f="by" value="${esc(R.by)}"></label><label>Bonus stars<input type="number" inputmode="numeric" min="0" max="10" data-rt="${rk}" data-f="bonus" value="${R.bonus}"></label></div>
+  ${R.items.map(it=>`<div class="row"><input class="grow" data-rtitem="${rk}|${it.id}" value="${esc(it.text)}" maxlength="40" aria-label="Routine step"><button class="x" data-act="rtdel" data-id="${rk}|${it.id}" aria-label="Remove step">${XI}</button></div>`).join('')}
+  <button class="btn" data-act="rtadd" data-id="${rk}">+ Add step</button></section>`}).join('')}
+ <section class="card"><h2>Countdowns</h2>${S.cds.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(c=>`<div class="row"><span class="grow">${esc(c.title)}<small class="sub">${lab(c.date).short} ${lab(c.date).dm} ${c.date.slice(0,4)}</small></span><button class="x" data-act="cddel" data-id="${c.id}" aria-label="Remove countdown">${XI}</button></div>`).join('')||'<p class="hint">None yet.</p>'}<button class="btn" data-act="cdadd">+ Add countdown</button></section>
+ <section class="card"><h2>Birthdays</h2>${S.bdays.slice().sort((a,b)=>a.md.localeCompare(b.md)).map(b=>`<div class="row"><span class="grow">${esc(b.name)}<small class="sub">${+b.md.slice(3)} ${MON[+b.md.slice(0,2)-1]}${b.year?' '+b.year:''}</small></span><button class="x" data-act="bddel" data-id="${b.id}" aria-label="Remove birthday">${XI}</button></div>`).join('')||'<p class="hint">None yet.</p>'}<button class="btn" data-act="bdadd">+ Add birthday</button></section>
+ <section class="card"><h2>Night mode</h2><label class="row tog"><span class="grow">Dim the screen at night</span><input type="checkbox" data-night="on"${S.night.on?' checked':''}></label>
+  <div class="trow3"><label>From<input type="time" data-night="from" value="${esc(S.night.from)}"></label><label>Until<input type="time" data-night="to" value="${esc(S.night.to)}"></label></div></section>
  <section class="card"><h2>Family</h2>${S.members.map(m=>`<div class="row m-${m.id}"><span class="dot lg"></span><input class="grow" data-name="${m.id}" value="${esc(m.name)}" maxlength="16" aria-label="${m.kid?'Child':'Adult'} name">${m.kid?`<button class="x" data-act="delkid" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">${XI}</button>`:''}</div>`).join('')}${kids().length<4?'<button class="btn" data-act="addkid">+ Add child</button>':''}<p class="hint">Tap a name to change it. Tap × to remove a child.</p></section>
  <section class="card"><h2>Chores</h2>${kids().map(id=>`<h3 class="m-${id}"><span class="dot"></span>${esc(mem(id).name)}</h3>${S.chores.filter(c=>c.child===id).sort((a,b)=>b.stars-a.stars||a.title.localeCompare(b.title)).map(c=>`<div class="row"><input class="grow" data-chorename="${c.id}" value="${esc(c.title)}" maxlength="40" aria-label="Chore name"><input class="star-in" type="number" inputmode="numeric" min="1" max="50" data-chorestars="${c.id}" value="${c.stars}" aria-label="Stars for ${esc(c.title)}"><span class="sv">${STAR}</span><button class="x" data-act="delchore" data-id="${c.id}" aria-label="Remove chore">${XI}</button></div>`).join('')||'<p class="hint">No chores.</p>'}`).join('')}<button class="btn" data-act="addchore">+ Add Chore</button></section>
  <section class="card"><h2>Rewards</h2>${S.rewards.map(r=>`<div class="row"><span class="grow">${esc(r.title)}</span><input class="cost-in" type="number" inputmode="numeric" min="1" max="999" data-cost="${r.id}" value="${r.cost}" aria-label="Star cost"><span class="sv">${STAR}</span><button class="x" data-act="delreward" data-id="${r.id}" aria-label="Remove reward">${XI}</button></div>`).join('')}<button class="btn" data-act="addreward">+ Add Reward</button></section>
@@ -763,6 +826,7 @@ function quickAdd(){
  });
 }
 function evModal(id,date,src){
+ if(src==='bday'){const b=S.bdays.find(x=>x.id===id);if(!b)return;const age=b.year?(+date.slice(0,4)-b.year):0,L=lab(date);openModal(`<div class="evh m-all">${CAKE}<div><h2>${esc(b.name)}'s birthday</h2><p>${L.dow} ${L.dm}${age>0?' · turns '+age:''}</p></div></div><div class="mact"><span class="hint grow">Edit birthdays in Settings.</span><button type="button" class="btn pri" data-act="close">Close</button></div>`);return}
  const e=(src==='one'?S.events:src==='rec'?S.recurring:S.synced).find(x=>x.id===id);if(!e)return;
  const m=mem(e.member),L=lab(date);
  openModal(`<div class="evh m-${m.id}"><span class="dot lg"></span><div><h2>${esc(e.title)}</h2><p>${L.dow} ${L.dm} · ${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):'All day'}</p><p>${esc(m.name)}${src==='rec'?' · every '+DAYS[dowOf(date)]:src==='sync'?(feedName(e.feed)?' – '+esc(feedName(e.feed))+' calendar':' · from a synced calendar'):''}</p></div></div>
@@ -935,7 +999,7 @@ function setupAuto(){clearInterval(autoT);if(S.sync.auto)autoT=setInterval(syncN
 
 /* ---------- cloud sync (encrypted file in the family's GitHub repo) ---------- */
 const BR='family-data',CPATH='data/family.enc';
-const SHARED=['members','recurring','skips','events','chores','done','lastReset','balances','rewards','log','meals','favs','dinnerTime','feeds','relay','auto','shop','shopHist','todos','lists'];
+const SHARED=['members','recurring','skips','events','chores','done','lastReset','balances','rewards','log','meals','favs','dinnerTime','feeds','relay','auto','shop','shopHist','todos','lists','notes','cds','bdays','routines','rdone','hist','dayStars','night','pin','pinSalt'];
 const SYNCK={feeds:'feeds',relay:'relay',auto:'auto'};
 function shared(){const o={};SHARED.forEach(k=>{o[k]=SYNCK[k]?S.sync[SYNCK[k]]:S[k]});return JSON.parse(JSON.stringify(o))}
 function applyShared(o){SHARED.forEach(k=>{if(o[k]===undefined)return;if(SYNCK[k])S.sync[SYNCK[k]]=o[k];else S[k]=o[k]});S.members.forEach(m=>{m.kid=!!(m.kid||/^c\d$/.test(m.id))})}
@@ -1033,12 +1097,145 @@ async function cloudConnect(token,pass,src){
 }
 function joinLink(){return location.origin+location.pathname+'#join='+encodeURIComponent(btoa(JSON.stringify({t:C.token,p:C.pass})))}
 
+/* ---------- parent PIN ---------- */
+let unlockUntil=0,pinState=null;
+const unlocked=()=>!S.pin||Date.now()<unlockUntil;
+function gate(fn){if(unlocked()){if(S.pin)unlockUntil=Date.now()+5*60e3;fn();return}pinPad('verify','Parent PIN','Enter your 4-digit PIN',fn)}
+async function pinHash(pin,salt){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinPad(mode,title,sub,fn){
+ pinState={mode,buf:'',first:'',fn};
+ openModal(`<div class="pinwrap"><h2>${esc(title)}</h2><p class="hint" id="pinSub">${esc(sub)}</p><div class="pdots" id="pdots">${'<i></i>'.repeat(4)}</div>
+ <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-act="pk" data-v="${n}">${n}</button>`).join('')}<button type="button" data-act="close" class="pmut">Cancel</button><button type="button" data-act="pk" data-v="0">0</button><button type="button" data-act="pk" data-v="del" class="pmut" aria-label="Delete">&#9003;</button></div>
+ ${mode==='verify'?'<button type="button" class="linkbtn" data-act="pinforgot">Forgot PIN?</button>':''}</div>`);
+}
+async function pinKey(v){
+ if(!pinState)return;const P=pinState;
+ if(v==='del')P.buf=P.buf.slice(0,-1);else if(P.buf.length<4)P.buf+=v;
+ document.querySelectorAll('#pdots i').forEach((d,i)=>d.classList.toggle('on',i<P.buf.length));
+ if(P.buf.length<4)return;
+ const pin=P.buf;P.buf='';
+ const reset=msg=>{const d=$('#pdots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');d.querySelectorAll('i').forEach(x=>x.classList.remove('on'))}if(msg&&$('#pinSub'))$('#pinSub').textContent=msg};
+ if(P.mode==='verify'){
+  if(await pinHash(pin,S.pinSalt)===S.pin){unlockUntil=Date.now()+5*60e3;const fn=P.fn;pinState=null;closeModal();if(fn)fn()}else reset('Wrong PIN — try again');
+ }else if(P.mode==='set1'){P.first=pin;P.mode='set2';reset('Enter it again to confirm')}
+ else if(P.mode==='set2'){
+  if(pin!==P.first){P.mode='set1';P.first='';reset("They didn't match — choose a PIN again");return}
+  S.pinSalt=uid()+uid();S.pin=await pinHash(pin,S.pinSalt);unlockUntil=Date.now()+5*60e3;pinState=null;save();closeModal();render();toast('Parent PIN set');
+ }
+}
+function pinSetup(){pinPad('set1','Choose a parent PIN','Enter 4 digits')}
+function pinForgot(){
+ if(!C.pass){toast('Resetting the PIN needs the family cloud password — connect Cloud sync first');return}
+ openModal(`<h2>Reset the PIN</h2><p class="hint">Enter the family password you chose for Cloud sync.</p><label>Family password<input name="title" type="password" autocomplete="off"></label>${actions('Reset PIN')}`,f=>{
+  if(f.elements.title.value!==C.pass){f.elements.title.classList.add('err');toast('That password is not right');return false}
+  S.pin=null;S.pinSalt=null;save();render();toast('PIN removed — set a new one in Settings');
+ });
+}
+
+/* ---------- kitchen timers (this device only) ---------- */
+const TK='familyhub.timers';let T=[];try{T=JSON.parse(localStorage.getItem(TK))||[]}catch(e){}
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
+const PRESETS=[['Eggs',6],['Pasta',10],['Rice',12],['Pizza',14],['Cake',25],['Jacket potato',60]];
+let actx=null,alarmT=null,alarmStop=null;
+function audio(){try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){if(!actx)return;try{const t0=actx.currentTime;[0,.25,.5].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.4,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.2);o.start(t0+d);o.stop(t0+d+.22)})}catch(e){}}
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+function timerList(){return T.length?T.map(x=>`<div class="row"><span class="grow">${esc(x.label)}</span><b class="tleft" data-tid="${x.id}">${mmss(x.end-Date.now())}</b><button type="button" class="x" data-act="tcancel" data-id="${x.id}" aria-label="Cancel timer">${XI}</button></div>`).join(''):'<p class="hint">No timers running.</p>'}
+function timerModal(){
+ audio();
+ openModal(`<h2>Kitchen timers</h2><div class="tpre">${PRESETS.map(([l,n])=>`<button type="button" class="tbtn" data-act="tstart" data-v="${l}" data-n="${n}"><b>${n<60?n+' min':n/60+' hr'}</b><span>${l}</span></button>`).join('')}</div>
+ <div class="fl" style="margin-top:1rem">Custom</div><div class="trow3"><label>Minutes<input name="mins" type="number" inputmode="numeric" min="1" max="600" value="5"></label><label>Name<input name="title" maxlength="24" placeholder="e.g. Roast potatoes" autocomplete="off"></label></div>
+ <div class="fl">Running</div><div id="tlist">${timerList()}</div>
+ <div class="mact"><button type="button" class="btn" data-act="close">Close</button><button class="btn pri">Start custom timer</button></div>`,f=>{
+  const n=Math.max(1,Math.min(600,parseInt(f.elements.mins.value)||0));startTimer(f.elements.title.value.trim()||'Timer',n);
+ });
+}
+function startTimer(label,mins){audio();T.push({id:uid(),label:cap(label),end:Date.now()+mins*60e3,mins});saveT();renderStrip();toast(`${cap(label)}: ${mins} min timer started`)}
+function timerTick(){
+ if(!T.length)return;const now=Date.now();
+ document.querySelectorAll('[data-tid]').forEach(el=>{const x=T.find(y=>y.id===el.dataset.tid);if(x)el.textContent=mmss(x.end-now)});
+ const due=T.filter(x=>x.end<=now);
+ if(due.length){T=T.filter(x=>x.end>now);saveT();renderStrip();ring(due.map(x=>x.label).join(' & '))}
+}
+function ring(label){
+ audio();$('#alarm').hidden=false;$('#alarmText').textContent=label+(/ & /.test(label)?' are':' is')+' ready!';
+ clearInterval(alarmT);clearTimeout(alarmStop);beep();alarmT=setInterval(beep,1200);alarmStop=setTimeout(stopAlarm,3*60e3);
+}
+function stopAlarm(){clearInterval(alarmT);clearTimeout(alarmStop);alarmT=null;$('#alarm').hidden=true}
+
+/* ---------- info strip: timers, birthdays, countdowns ---------- */
+function renderStrip(){
+ const t=todayKey(),items=[];
+ T.slice().sort((a,b)=>a.end-b.end).forEach(x=>items.push(`<span class="schip timer">${TIMERI}<span>${esc(x.label)}</span><b data-tid="${x.id}">${mmss(x.end-Date.now())}</b><button class="sx" data-act="tcancel" data-id="${x.id}" aria-label="Cancel ${esc(x.label)} timer">${XI}</button></span>`));
+ S.bdays.forEach(b=>{let k=t.slice(0,4)+'-'+b.md;if(k<t)k=(+t.slice(0,4)+1)+'-'+b.md;const d=dayDiff(t,k);if(d<=7){const age=b.year?(+k.slice(0,4)-b.year):0;items.push(`<span class="schip bday${d===0?' now':''}">${CAKE}<span>${d===0?`Happy birthday ${esc(b.name)}!`:`${esc(b.name)}'s birthday`}</span><b>${d===0?(age>0?age+' today':'today'):d===1?'tomorrow':'in '+d+' days'}</b></span>`)}});
+ S.cds.filter(c=>c.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).forEach(c=>{const d=dayDiff(t,c.date);items.push(`<span class="schip cd${d===0?' now':''}"><span>${esc(c.title)}</span><b>${d===0?'today!':d===1?'1 sleep':d+' sleeps'}</b></span>`)});
+ const el=$('#strip');el.hidden=!items.length;el.innerHTML=items.join('');
+}
+
+/* ---------- notes board ---------- */
+function notesBlock(){
+ return `<div class="kidtodo notes"><div class="kth"><b>Notes</b><span class="sp"></span><button class="btn sm" data-act="noteadd">+ Note</button></div>
+ ${S.notes.length?`<div class="ngrid">${S.notes.slice().sort((a,b)=>b.at-a.at).map(n=>{const m=n.who&&n.who!=='all'?mem(n.who):null;return `<div class="note m-${m?m.id:'all'}"><p>${esc(n.text)}</p><small>${m?esc(m.name)+' · ':''}${when(n.at)}</small><button class="sx" data-act="notedel" data-id="${n.id}" aria-label="Remove note">${XI}</button></div>`}).join('')}</div>`:'<p class="hint" style="margin:0">Leave a message for the family.</p>'}</div>`;
+}
+function noteModal(){
+ openModal(`<h2>New note</h2><label>Message<input name="title" maxlength="120" placeholder="e.g. Plumber coming Thursday 10am" autocomplete="off"></label>
+ <div class="fl">From</div>${chips('member',[...S.members.map(m=>[m.id,m.name]),['all','Everyone']],'all')}${actions('Add note')}`,f=>{
+  const v=need(f.elements.title);if(!v)return false;S.notes.push({id:uid(),text:cap(v),who:chipVal(f,'member')||'all',at:Date.now()});save();render();toast('Note added');
+ });
+}
+
+/* ---------- countdowns + birthdays ---------- */
+function cdModal(){
+ openModal(`<h2>New countdown</h2><label>What's coming up?<input name="title" maxlength="30" placeholder="e.g. Cornwall" autocomplete="off"></label><label>Date<input type="date" name="date" min="${todayKey()}"></label>${actions('Add countdown')}`,f=>{
+  const v=need(f.elements.title);if(!v)return false;const d=f.elements.date.value;if(!d){f.elements.date.classList.add('err');toast('Pick a date');return false}
+  S.cds.push({id:uid(),title:cap(v),date:d});save();render();toast('Countdown added');
+ });
+}
+function bdModal(){
+ openModal(`<h2>New birthday</h2><label>Name<input name="title" maxlength="30" placeholder="e.g. Grandma" autocomplete="off"></label>
+ <div class="trow3"><label>Day<input name="day" type="number" inputmode="numeric" min="1" max="31"></label><label>Month<select name="mon">${MON.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}</select></label><label>Year (optional)<input name="year" type="number" inputmode="numeric" min="1900" max="${todayKey().slice(0,4)}" placeholder="e.g. 1955"></label></div>${actions('Add birthday')}`,f=>{
+  const v=need(f.elements.title);if(!v)return false;const d=parseInt(f.elements.day.value);if(!(d>=1&&d<=31)){f.elements.day.classList.add('err');toast('Enter the day of the month');return false}
+  const y=parseInt(f.elements.year.value);S.bdays.push({id:uid(),name:cap(v),md:f.elements.mon.value+'-'+String(d).padStart(2,'0'),year:y>1900?y:0});save();render();toast('Birthday added');
+ });
+}
+
+/* ---------- routines ---------- */
+function activeRoutine(){for(const rk of ['m','b']){const R=S.routines[rk];if(R&&R.items.length&&inWindow(R.from,R.to))return rk}return null}
+function routineBlock(kid){
+ const rk=activeRoutine();if(!rk)return '';const R=S.routines[rk],key=todayKey()+'|'+kid+'|'+rk,d=S.rdone[key]||{},n=R.items.filter(i=>d[i.id]).length;
+ const late=tFmt.format(new Date())>R.by;
+ return `<div class="routine"><div class="rh"><b>${esc(R.name)}</b><span>${d._bonus?`Done on time! +${R.bonus}★`:d._late||n===R.items.length?'All done':late?'Finish-by time has passed':R.bonus?`Finish by ${R.by} for +${R.bonus}★`:'Finish by '+R.by}</span></div>
+ <div class="rgrid2">${R.items.map(i=>`<button class="rt${d[i.id]?' done':''}" data-act="rtick" data-kid="${kid}" data-r="${rk}" data-id="${i.id}"><span class="box">${CHECK}</span><span>${esc(i.text)}</span></button>`).join('')}</div></div>`;
+}
+function routineTick(kid,rk,iid,el){
+ const R=S.routines[rk];if(!R)return;const key=todayKey()+'|'+kid+'|'+rk,d=S.rdone[key]=S.rdone[key]||{};
+ const r=el.getBoundingClientRect();
+ if(d[iid])delete d[iid];else d[iid]=tFmt.format(new Date());
+ const all=R.items.every(i=>d[i.id]);let msg='';
+ if(all&&!d._bonus&&!d._late){if(tFmt.format(new Date())<=R.by&&R.bonus>0){d._bonus=1;S.balances[kid]=(S.balances[kid]||0)+R.bonus;S.dayStars[kid]=(S.dayStars[kid]||0)+R.bonus;msg=`${R.name} done on time! +${R.bonus}★`}else{d._late=1;msg=`${R.name} done!`}}
+ save();render();if(d[iid]&&!reduce)burst(r.left+r.width/2,r.top+r.height/2,kid);if(msg){toast(msg);if(d._bonus&&!reduce)for(let i=0;i<3;i++)setTimeout(()=>burst(innerWidth*(.3+.2*i),innerHeight*.4,kid),i*180)}
+}
+
+/* ---------- streaks + weekly summary ---------- */
+function dayComplete(kid){const list=S.chores.filter(c=>c.child===kid);return list.length>0&&list.every(c=>S.done[c.id])}
+function streakOf(kid){let n=dayComplete(kid)?1:0,d=addDays(todayKey(),-1);for(let i=0;i<365;i++){const h=S.hist[d]&&S.hist[d][kid];if(h&&h.total>0&&h.done>=h.total){n++;d=addDays(d,-1)}else break}return n}
+function weekSummary(kid){
+ const t=todayKey();if(dowOf(t)!==0)return '';
+ let stars=S.dayStars[kid]||0,done=S.chores.filter(c=>c.child===kid&&S.done[c.id]).length,total=S.chores.filter(c=>c.child===kid).length,best=0,run=0;
+ for(let i=6;i>=1;i--){const h=S.hist[addDays(t,-i)]&&S.hist[addDays(t,-i)][kid];if(h){stars+=h.stars||0;done+=h.done;total+=h.total;run=h.total>0&&h.done>=h.total?run+1:0}else run=0;best=Math.max(best,run)}
+ if(dayComplete(kid))run++;best=Math.max(best,run);
+ const from=new Date(addDays(t,-6)+'T00:00:00').getTime(),rw=S.log.filter(l=>l.child===kid&&l.ts>=from&&(l.status||'approved')==='approved').length;
+ return `<div class="wsum"><b>This week</b><span>${STAR}${stars} stars</span><span>${done}/${total} chores</span><span>${rw} reward${rw===1?'':'s'}</span>${best>1?`<span>${FLAME}best streak ${best}</span>`:''}</div>`;
+}
+const availStars=k=>(S.balances[k]||0)-S.log.filter(l=>l.child===k&&l.status==='pending').reduce((a,l)=>a+l.cost,0);
+
 /* ---------- shell ---------- */
 let toastT=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 function render(){
  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.id===S.tab;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false')});
- const n=S.log.filter(l=>!l.done).length,b=$('#badge');b.textContent=n;b.hidden=!n;
+ const n=S.log.filter(l=>!l.done&&l.status!=='declined').length,b=$('#badge');b.textContent=n;b.hidden=!n;
+ renderStrip();
  ['dash','meals','lists','shop','settings'].forEach(v=>{$('#v-'+v).hidden=v!==S.tab});
  {const t=todayKey(),n2=S.todos.filter(x=>!x.done&&x.due&&x.due<=t).length,b2=$('#badge2');b2.textContent=n2;b2.hidden=!n2;}
  if(S.tab==='dash')renderDash();else if(S.tab==='meals')renderMeals();else if(S.tab==='lists')renderLists();else if(S.tab==='shop')renderShop();else renderSettings();
@@ -1049,14 +1246,14 @@ document.addEventListener('click',e=>{
  if(e.target===$('#modal')){closeModal();return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  switch(a){
-  case 'tab':S.tab=id;save();render();break;
+  case 'tab':if(id==='settings'&&S.tab!=='settings'){gate(()=>{S.tab='settings';save();render()});break}S.tab=id;save();render();break;
   case 'chore':toggleChore(id,b);break;
   case 'filter':S.filter=S.filter===id?null:id;save();render();break;
   case 'ev':evModal(id,b.dataset.date,b.dataset.src);break;
   case 'quick':quickAdd();break;
   case 'sync':syncModal();break;
-  case 'reset':confirmModal('Reset daily chores?','All ticks are cleared for a fresh start. Stars already earned are kept.','Reset chores',()=>{S.done={};save();render();toast('Chores reset')});break;
-  case 'addchore':addChoreModal();break;
+  case 'reset':if(!unlocked()){gate(()=>b.click());break}confirmModal('Reset daily chores?','All ticks are cleared for a fresh start. Stars already earned are kept.','Reset chores',()=>{S.done={};save();render();toast('Chores reset')});break;
+  case 'addchore':gate(addChoreModal);break;
   case 'addreward':rewardModal();break;
   case 'chip':b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));{const g=b.parentNode.dataset.group;if(g==='twho')tWho=b.dataset.v;if(g==='twhen')tWhen=b.dataset.v}break;
   case 'setdate':{const f=$('#mf');f.elements.date.value=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
@@ -1068,6 +1265,25 @@ document.addEventListener('click',e=>{
   case 'delkid':{const nm=mem(id).name;confirmModal(`Remove ${nm}?`,`${nm}'s chores, stars and reward history will be deleted. Their calendar events and dinners stay, marked for Everyone. This can't be undone.`,'Remove',()=>removeKid(id));break}
   case 'addkid':addKidModal();break;
   case 'redeem':redeemModal(id);break;
+  case 'rapprove':gate(()=>{const l=S.log.find(x=>x.id===id);if(!l||l.status!=='pending')return;if((S.balances[l.child]||0)<l.cost){toast('Not enough stars any more');return}S.balances[l.child]-=l.cost;l.status='approved';l.ts2=Date.now();save();render();burst(innerWidth/2,innerHeight/2,l.child);toast('Approved — '+l.title)});break;
+  case 'rdecline':gate(()=>{const l=S.log.find(x=>x.id===id);if(l&&l.status==='pending'){l.status='declined';save();render();toast('Declined')}});break;
+  case 'pk':pinKey(b.dataset.v);break;
+  case 'pinforgot':pinForgot();break;
+  case 'pinset':pinSetup();break;
+  case 'pinoff':confirmModal('Turn off the parent PIN?','Anyone will be able to open Settings, approve rewards and change chores.','Turn off',()=>{S.pin=null;S.pinSalt=null;save();render();toast('PIN turned off')});break;
+  case 'timers':timerModal();break;
+  case 'tstart':startTimer(b.dataset.v,+b.dataset.n);closeModal();break;
+  case 'tcancel':T=T.filter(x=>x.id!==id);saveT();renderStrip();if(!$('#modal').hidden&&$('#tlist'))$('#tlist').innerHTML=timerList();break;
+  case 'talarmoff':stopAlarm();break;
+  case 'rtick':routineTick(b.dataset.kid,b.dataset.r,id,b);break;
+  case 'rtdel':{const[rk,iid]=id.split('|');S.routines[rk].items=S.routines[rk].items.filter(x=>x.id!==iid);save();render();break}
+  case 'rtadd':S.routines[id].items.push({id:uid(),text:'New step'});save();render();break;
+  case 'noteadd':noteModal();break;
+  case 'notedel':S.notes=S.notes.filter(x=>x.id!==id);save();render();break;
+  case 'cdadd':cdModal();break;
+  case 'cddel':S.cds=S.cds.filter(x=>x.id!==id);save();render();break;
+  case 'bdadd':bdModal();break;
+  case 'bddel':S.bdays=S.bdays.filter(x=>x.id!==id);save();render();break;
   case 'logdone':{const l=S.log.find(x=>x.id===id);if(l)l.done=true;save();render();break}
   case 'clearlog':S.log=S.log.filter(l=>!l.done);save();render();break;
   case 'delchore':S.chores=S.chores.filter(c=>c.id!==id);delete S.done[id];save();render();toast('Chore removed');break;
@@ -1130,6 +1346,9 @@ document.addEventListener('change',e=>{
  if(t.dataset.name){const m=S.members.find(x=>x.id===t.dataset.name);if(m){m.name=t.value.trim()||m.name;save();render()}}
  else if(t.dataset.cost){const r=S.rewards.find(x=>x.id===t.dataset.cost);if(r){r.cost=Math.max(1,Math.min(999,parseInt(t.value)||r.cost));save();render()}}
  else if(t.dataset.set==='idle'){S.idle=t.checked;save()}
+ else if(t.dataset.rt){const R=S.routines[t.dataset.rt],f=t.dataset.f;if(R){R[f]=f==='bonus'?Math.max(0,Math.min(10,parseInt(t.value)||0)):(t.value||R[f]);save();render()}}
+ else if(t.dataset.rtitem){const[rk,iid]=t.dataset.rtitem.split('|'),it=S.routines[rk]&&S.routines[rk].items.find(x=>x.id===iid);if(it){const v=t.value.trim();if(v){it.text=cap(v);save()}else t.value=it.text}}
+ else if(t.dataset.night){const f=t.dataset.night;if(f==='on')S.night.on=t.checked;else if(t.value)S.night[f]=t.value;save();applyNight()}
  else if(t.dataset.chorename){const c=S.chores.find(x=>x.id===t.dataset.chorename);if(c){const v=t.value.trim();if(v){c.title=cap(v);save();render()}else t.value=c.title}}
  else if(t.dataset.chorestars){const c=S.chores.find(x=>x.id===t.dataset.chorestars);if(c){c.stars=Math.max(1,Math.min(50,parseInt(t.value)||c.stars));save();render();toast(`${c.title}: ${c.stars} star${c.stars>1?'s':''}`)}}
  else if(t.dataset.feedname!==undefined){const f=S.sync.feeds[+t.dataset.feedname];if(f){f.name=t.value.trim();save();render()}}
@@ -1142,7 +1361,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-12-02.1';
+const APP_VERSION='2026-12-11.1';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
@@ -1151,6 +1370,7 @@ async function checkUpdate(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 setInterval(checkUpdate,30*60e3);setTimeout(checkUpdate,3000);
 tick();setInterval(tick,5000);
+renderStrip();setInterval(timerTick,1000);setInterval(renderStrip,60e3);
 setCloud();
 if(location.hash.startsWith('#join=')){
  let j=null;try{j=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))))}catch(e){}
