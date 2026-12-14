@@ -311,6 +311,7 @@ input.err{border-color:#C4473A}
 .note p{margin:0 0 .4rem;font-weight:800;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}.note small{color:var(--mute);font-weight:700;font-size:.8rem}.note .sx{position:absolute;top:.2rem;right:.2rem}
 .row .sub{display:block;font-size:.85rem;color:var(--mute);font-weight:700}
 .cake{width:1.6rem;height:1.6rem}
+.feedcopy{width:100%;margin:.6rem 0;padding:.7rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);font:600 .85rem/1.5 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;user-select:text;-webkit-user-select:text}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -890,7 +891,7 @@ function syncModal(){
  <p class="hint">School and iCloud calendars usually block browsers. Add the same link to the CALENDAR_FEEDS secret in the family-hub GitHub repo and the private relay fetches it every 30 minutes, encrypted. The relay prefix is only for a relay on your own network.</p></div>
  <label class="row tog"><span class="grow">Auto-refresh every 15 minutes</span><input type="checkbox" name="auto"${s.auto?' checked':''}></label>
  <p class="status" id="syncStatus">${esc(s.status)}</p>
- <div class="mact"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn" data-act="syncnow">Sync now</button><button class="btn pri">Save</button></div>`,f=>{
+ <div class="mact">${s.feeds.length?'<button type="button" class="btn" data-act="copyfeeds">Copy all links for GitHub</button><span class="sp"></span>':''}<button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn" data-act="syncnow">Sync now</button><button class="btn pri">Save</button></div>`,f=>{
   const E=f.elements;Object.assign(S.sync,{appleId:E.appleId.value.trim(),appPw:E.appPw.value,caldav:E.caldav.value.trim(),relay:E.relay.value.trim(),auto:E.auto.checked});
   if(S.sync.appleId&&!S.sync.feeds.length)S.sync.status='iCloud details saved. Add a relay or an .ics feed to start syncing.';
   save();setupAuto();if(S.sync.auto&&S.sync.feeds.length)syncNow();render();toast('Sync settings saved');
@@ -1295,6 +1296,9 @@ document.addEventListener('click',e=>{
    S.sync.feeds.push({url:u,member:f.elements.newMem.value});save();inp.value='';inp.classList.remove('err');$('#feeds').innerHTML=feedsHtml();break}
   case 'delfeed':S.sync.feeds.splice(+id,1);save();$('#feeds').innerHTML=feedsHtml();break;
   case 'syncnow':syncNow();break;
+  case 'copyfeeds':{const txt=S.sync.feeds.map(f=>f.url.trim()).join('\n');const ok=()=>toast(`${S.sync.feeds.length} links copied — paste them into CALENDAR_FEEDS on GitHub`);
+   const show=()=>{const box=document.createElement('textarea');box.readOnly=true;box.value=txt;box.className='feedcopy';box.rows=Math.min(8,S.sync.feeds.length+1);const fe=$('#feeds');if(fe&&!$('.feedcopy')){fe.after(box);box.focus();box.select()}toast('Select all and copy the links below')};
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,show);else show();break}
   case 'cloudon':{let t=$('#cTok').value.trim(),p=$('#cPass').value;
    if(t.includes('#join=')){try{const j=JSON.parse(atob(decodeURIComponent(t.split('#join=')[1])));t=j.t;p=j.p}catch(e){$('#cErr').textContent="That link didn't work — copy it again";break}}if(!/^(github_pat_|ghp_)\S{20,}$/.test(t)){$('#cErr').textContent='Paste the whole access key — it starts github_pat_';break}if(p.length<8){$('#cErr').textContent='Family password needs at least 8 characters';break}
    b.disabled=true;b.textContent='Connecting…';cloudConnect(t,p,$('#cErr')).then(ok=>{if(ok)renderSettings();else{b.disabled=false;b.textContent='Connect'}});break}
@@ -1361,7 +1365,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-12-14.2';
+const APP_VERSION='2026-12-14.3';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
