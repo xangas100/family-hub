@@ -891,7 +891,7 @@ function syncModal(){
  <p class="hint">School and iCloud calendars usually block browsers. Add the same link to the CALENDAR_FEEDS secret in the family-hub GitHub repo and the private relay fetches it every 30 minutes, encrypted. The relay prefix is only for a relay on your own network.</p></div>
  <label class="row tog"><span class="grow">Auto-refresh every 15 minutes</span><input type="checkbox" name="auto"${s.auto?' checked':''}></label>
  <p class="status" id="syncStatus">${esc(s.status)}</p>
- <div class="mact">${s.feeds.length?'<button type="button" class="btn" data-act="copyfeeds">Copy all links for GitHub</button><span class="sp"></span>':''}<button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn" data-act="syncnow">Sync now</button><button class="btn pri">Save</button></div>`,f=>{
+ <div class="mact"><button type="button" class="btn" data-act="copyfeeds">Copy all links for GitHub</button><span class="sp"></span><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn" data-act="syncnow">Sync now</button><button class="btn pri">Save</button></div>`,f=>{
   const E=f.elements;Object.assign(S.sync,{appleId:E.appleId.value.trim(),appPw:E.appPw.value,caldav:E.caldav.value.trim(),relay:E.relay.value.trim(),auto:E.auto.checked});
   if(S.sync.appleId&&!S.sync.feeds.length)S.sync.status='iCloud details saved. Add a relay or an .ics feed to start syncing.';
   save();setupAuto();if(S.sync.auto&&S.sync.feeds.length)syncNow();render();toast('Sync settings saved');
@@ -1296,7 +1296,7 @@ document.addEventListener('click',e=>{
    S.sync.feeds.push({url:u,member:f.elements.newMem.value});save();inp.value='';inp.classList.remove('err');$('#feeds').innerHTML=feedsHtml();break}
   case 'delfeed':S.sync.feeds.splice(+id,1);save();$('#feeds').innerHTML=feedsHtml();break;
   case 'syncnow':syncNow();break;
-  case 'copyfeeds':{const txt=S.sync.feeds.map(f=>f.url.trim()).join('\n');const ok=()=>toast(`${S.sync.feeds.length} links copied — paste them into CALENDAR_FEEDS on GitHub`);
+  case 'copyfeeds':{if(!S.sync.feeds.length){toast('No calendar links added yet');break}const txt=S.sync.feeds.map(f=>f.url.trim()).join('\n');const ok=()=>toast(`${S.sync.feeds.length} links copied — paste them into CALENDAR_FEEDS on GitHub`);
    const show=()=>{const box=document.createElement('textarea');box.readOnly=true;box.value=txt;box.className='feedcopy';box.rows=Math.min(8,S.sync.feeds.length+1);const fe=$('#feeds');if(fe&&!$('.feedcopy')){fe.after(box);box.focus();box.select()}toast('Select all and copy the links below')};
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,show);else show();break}
   case 'cloudon':{let t=$('#cTok').value.trim(),p=$('#cPass').value;
@@ -1365,7 +1365,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-12-14.3';
+const APP_VERSION='2026-12-14.4';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
