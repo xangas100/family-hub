@@ -766,7 +766,7 @@ function renderSettings(){
  const s=S.sync;
  $('#v-settings').innerHTML=`<div class="sgrid">
  <section class="card"><h2>Parent PIN</h2><p class="hint" style="margin-top:0">${S.pin?'On. Settings, approving rewards, adding chores and resetting chores need the PIN.':'Off. Set a 4-digit PIN to stop the children changing stars, chores or settings.'}</p>${S.pin?'<button class="btn" data-act="pinset" style="margin-top:0">Change PIN</button> <button class="btn danger" data-act="pinoff">Turn off PIN</button>':'<button class="btn pri" data-act="pinset" style="margin-top:0">Set a PIN</button>'}</section>
- ${['m'].map(rk=>{const R=S.routines[rk];return `<section class="card"><h2>${esc(R.name)}</h2>
+ ${[].map(rk=>{const R=S.routines[rk];return `<section class="card"><h2>${esc(R.name)}</h2>
   <div class="trow3"><label>Shows from<input type="time" data-rt="${rk}" data-f="from" value="${esc(R.from)}"></label><label>until<input type="time" data-rt="${rk}" data-f="to" value="${esc(R.to)}"></label></div>
   <div class="trow3"><label>Finish by<input type="time" data-rt="${rk}" data-f="by" value="${esc(R.by)}"></label><label>Bonus stars<input type="number" inputmode="numeric" min="0" max="10" data-rt="${rk}" data-f="bonus" value="${R.bonus}"></label></div>
   ${R.items.map(it=>`<div class="row"><input class="grow" data-rtitem="${rk}|${it.id}" value="${esc(it.text)}" maxlength="40" aria-label="Routine step"><button class="x" data-act="rtdel" data-id="${rk}|${it.id}" aria-label="Remove step">${XI}</button></div>`).join('')}
@@ -1200,7 +1200,7 @@ function bdModal(){
 }
 
 /* ---------- routines ---------- */
-function activeRoutine(){for(const rk of ['m']){const R=S.routines[rk];if(R&&R.items.length&&inWindow(R.from,R.to))return rk}return null}
+function activeRoutine(){for(const rk of []){const R=S.routines[rk];if(R&&R.items.length&&inWindow(R.from,R.to))return rk}return null}
 function routineBlock(kid){
  const rk=activeRoutine();if(!rk)return '';const R=S.routines[rk],key=todayKey()+'|'+kid+'|'+rk,d=S.rdone[key]||{},n=R.items.filter(i=>d[i.id]).length;
  const late=tFmt.format(new Date())>R.by;
@@ -1361,7 +1361,7 @@ let lastTouch=Date.now();
 document.addEventListener('pointerdown',()=>{lastTouch=Date.now()},true);
 setInterval(()=>{if(S.idle&&Date.now()-lastTouch>180e3&&(S.tab!=='dash'||!$('#modal').hidden)){closeModal();S.tab='dash';S.filter=null;save();render()}},15e3);
 
-const APP_VERSION='2026-12-14.1';
+const APP_VERSION='2026-12-14.2';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
