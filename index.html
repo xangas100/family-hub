@@ -281,10 +281,10 @@ input.err{border-color:#C4473A}
 .tab.tmr{padding:0 1rem}.tab.tmr svg{width:1.6rem;height:1.6rem}
 .under{display:flex;flex-wrap:wrap;gap:.6rem;padding:0 2rem .9rem}.under:not(:has(#trains>*)):has(#strip[hidden]){padding:0}
 .strip{display:flex;gap:.6rem;flex-wrap:wrap}
-.trn{display:flex;align-items:center;gap:1rem;min-height:max(44px,2.8rem);padding:0 1.1rem;border:0;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800;text-align:left}
-.trn>svg{width:1.5rem;height:1.5rem;color:#5A7896;flex:none}.trn .to,.trn .asof{color:var(--mute)}.trn .tos{display:none}
-.trn .t{display:inline-flex;align-items:baseline;gap:.4rem;white-space:nowrap;font-variant-numeric:tabular-nums}.trn .t+.t{padding-left:1rem;border-left:2px solid var(--line)}
-.trn .t b{font-size:1.25rem;font-weight:900}.trn .t span{color:var(--mute)}.late{color:#B3392B!important}:root[data-night] .late{color:#E58B7E!important}
+.trn{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.6rem;min-height:max(48px,3rem);padding:.6rem 1.2rem;border:0;border-radius:24px;background:var(--card);box-shadow:var(--sh);font-weight:800;text-align:left}
+.trn .th{display:flex;align-items:center;gap:.7rem}.trn svg{width:1.7rem;height:1.7rem;color:#5A7896;flex:none}.trn small{display:block;color:var(--mute);font-size:.9rem;font-weight:800}
+.trn .tg{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;padding-left:1.6rem;border-left:2px solid var(--line)}.trn .to{color:var(--mute)}
+.trn .t{white-space:nowrap;font-variant-numeric:tabular-nums}.trn .t b{font-size:1.25rem;font-weight:900}.late,.trn small.late,.trn .late small{color:#B3392B!important}:root[data-night] .late,:root[data-night] .trn small.late,:root[data-night] .trn .late small{color:#E58B7E!important}
 .tline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.8rem 0;border-bottom:2px solid var(--line);font-weight:800}.tline b{font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums}.tline small{display:block;color:var(--mute);font-size:.95rem}
 .schip{display:inline-flex;align-items:center;gap:.5rem;min-height:max(44px,2.8rem);padding:0 .5rem 0 1rem;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800}
 .schip b{font-weight:900;color:var(--mute)}.schip svg{width:1.4rem;height:1.4rem}
@@ -376,7 +376,7 @@ input.err{border-color:#C4473A}
  .tab .badge{position:absolute;top:.1rem;left:54%;min-width:1.25rem;height:1.25rem;font-size:.72rem;padding:0 .3rem}
  main{padding-bottom:6rem}#toast{bottom:6.2rem;width:max-content;max-width:calc(100% - 2rem);text-align:center}
  .under{flex-direction:column;flex-wrap:nowrap;gap:.5rem;padding:0 1rem .7rem}.strip{flex-wrap:nowrap;overflow-x:auto}.schip{flex:none}
- .trn{width:100%;gap:.6rem;padding:0 .8rem;border-radius:18px}.trn{padding:.45rem .8rem}.trn .to{display:none}.trn .tos{display:block;color:var(--mute);font-size:.8rem;line-height:1.2}.trn .t{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;font-size:.8rem;white-space:normal;line-height:1.25}.trn .t+.t{padding-left:.6rem}.trn .asof{font-size:.75rem}
+ .trn{width:100%;flex-direction:column;align-items:stretch;gap:.6rem;padding:.7rem .9rem;border-radius:18px}.trn .tg{padding:.5rem 0 0;border-left:0;border-top:2px solid var(--line);gap:.3rem .8rem}.trn .to{width:100%;font-size:.85rem}.trn .t b{font-size:1.1rem}
  .psec{display:flex;gap:.25rem;background:var(--card);border-radius:999px;padding:.25rem;box-shadow:var(--sh)}
  .psec button{flex:1;min-height:max(44px,2.9rem);border:0;border-radius:999px;background:none;font-weight:800;color:var(--mute)}
  .psec button.on{background:var(--ink);color:var(--bg)}.psec span{font-variant-numeric:tabular-nums;opacity:.75}
@@ -1255,37 +1255,65 @@ function renderStrip(){
  const el=$('#strip');el.hidden=!items.length;el.innerHTML=items.join('');
 }
 
-/* ---------- trains: West Dulwich to Victoria (TfL open data, no key needed) ---------- */
-const TRAIN={from:'1001326',to:'1000248',name:'West Dulwich to Victoria'};
+/* ---------- morning trains from West Dulwich (TfL open data, no key needed) ---------- */
+// shown on weekdays between show[0] and show[1]; lists direct trains leaving between want[0] and want[1]
+const TRAIN={from:'1001326',show:['07:00','08:30'],want:['08:00','09:30'],to:[{id:'1000248',name:'Victoria'},{id:'1000023',name:'Blackfriars'}]};
 const TRAINI=SV('<rect x="5" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11h14M8.5 17l-2 4M15.5 17l2 4M9 14h.01M15 14h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>');
-let tr={at:0,list:[],busy:false,failed:false};
-const wall=()=>todayKey()+'T'+tFmt.format(new Date()); // London clock time, the form TfL uses
-const minsTo=t=>Math.round((Date.parse(t+':00Z')-Date.parse(wall()+':00Z'))/6e4);
-const inTxt=t=>{const n=minsTo(t);return n<=0?'due now':n<60?'in '+n+' min':t.slice(0,10)===todayKey()?'':dayDiff(todayKey(),t.slice(0,10))===1?'tomorrow':lab(t.slice(0,10)).short};
-const trainsNow=()=>tr.at&&Date.now()-tr.at<10*6e4?tr.list.filter(x=>x.exp>=wall()):[];
+let tr={at:0,tried:0,day:'',plan:{},live:{},status:'',busy:false,failed:false};
+const hm=()=>tFmt.format(new Date()); // London clock time, the form TfL uses
+const wall=()=>todayKey()+'T'+hm();
+const isWeekday=k=>{const d=new Date(k+'T12:00:00Z').getUTCDay();return d>0&&d<6};
+const trainTime=()=>isWeekday(todayKey())&&hm()>=TRAIN.show[0]&&hm()<TRAIN.show[1];
+const mins=t=>Date.parse(t+':00Z')/6e4;
+const plus1=t=>new Date((mins(t)+1)*6e4).toISOString().slice(0,16);
+const lateBy=x=>Math.round(mins(x.exp)-mins(x.sch));
+const inTxt=t=>{const n=Math.round(mins(t)-mins(wall()));return n<=0?'due now':'in '+(n<60?n+' min':Math.floor(n/60)+' hr '+(n%60?n%60+' min':''))};
+const tflGet=async u=>{const r=await fetch('https://api.tfl.gov.uk'+u,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw 0;return r.json()};
+async function fetchTrains(to,live){ // the feed gives about three journeys at a time, so step through the morning
+ const day=todayKey(),end=day+'T'+TRAIN.want[1],out={};let t=day+'T'+TRAIN.want[0];if(t<wall())t=wall();
+ for(let n=0;n<7&&t<=end;n++){
+  const j=await tflGet(`/Journey/JourneyResults/${TRAIN.from}/to/${to}?mode=national-rail&date=${t.slice(0,10).replace(/-/g,'')}&time=${t.slice(11).replace(':','')}&useRealTimeLiveArrivals=${live}`);
+  const js=j&&j.journeys||[];if(!js.length)break;let last=t;
+  js.forEach(x=>{const l=x.legs[0],e=l.departureTime.slice(0,16),sch=(l.scheduledDepartureTime||l.departureTime).slice(0,16);if(e>last)last=e;
+   if(x.legs.length===1&&l.mode.id==='national-rail'&&sch<=end)out[sch]={sch,exp:e>sch?e:sch,arr:l.arrivalTime.slice(0,16)}});
+  t=plus1(last);
+ }
+ return out;
+}
 async function loadTrains(){
- if(tr.busy||document.hidden||S.tab!=='dash')return;tr.busy=true;
+ if(tr.busy||document.hidden||S.tab!=='dash'||!trainTime())return;tr.busy=true;tr.tried=Date.now();
  try{
-  const r=await fetch(`https://api.tfl.gov.uk/Journey/JourneyResults/${TRAIN.from}/to/${TRAIN.to}?mode=national-rail&useRealTimeLiveArrivals=true`,{cache:'no-store'});
-  if(!r.ok&&r.status!==404)throw 0;const j=r.ok?await r.json():{};
-  const seen=new Set();
-  tr.list=(j.journeys||[]).filter(x=>x.legs.length===1&&x.legs[0].mode.id==='national-rail').map(x=>{const l=x.legs[0],sch=(l.scheduledDepartureTime||l.departureTime).slice(0,16),e=l.departureTime.slice(0,16);return{sch,exp:e>sch?e:sch,arr:l.arrivalTime.slice(0,16)}})
-   .filter(x=>!seen.has(x.sch)&&seen.add(x.sch)).sort((a,b)=>a.exp.localeCompare(b.exp));
-  tr.at=Date.now();tr.failed=false;
+  const day=todayKey();if(tr.day!==day)tr={...tr,day,at:0,plan:{},live:{},status:''};
+  const live={};
+  for(const d of TRAIN.to){if(!tr.plan[d.id])tr.plan[d.id]=await fetchTrains(d.id,false);live[d.id]=await fetchTrains(d.id,true)}
+  tr.live=live;tr.at=Date.now();tr.failed=false;
+  try{const l=await tflGet('/Line/southeastern/Status'),b=l[0].lineStatuses.filter(x=>x.statusSeverity!==10)[0];tr.status=b?b.statusSeverityDescription:''}catch(e){tr.status=''}
  }catch(e){tr.failed=true}
  tr.busy=false;drawTrains();
 }
-const lateBy=x=>minsTo(x.exp)-minsTo(x.sch);
+const trainsOk=()=>tr.day===todayKey()&&tr.at&&Date.now()-tr.at<10*6e4;
+// a train that was planned but has dropped out of the live list is flagged, as it may be cancelled
+const trainsFor=id=>{const p=tr.plan[id]||{},l=tr.live[id]||{};return [...new Set([...Object.keys(p),...Object.keys(l)])].sort().map(k=>l[k]||{...p[k],gone:true}).filter(x=>x.exp>=wall())};
+const trainNote=x=>x.gone?'check':lateBy(x)>0?lateBy(x)+' min late':'';
+function trainHead(){
+ if(!trainsOk())return tr.failed||tr.at?['Live times unavailable','late']:['Checking trains…',''];
+ const all=[].concat(...TRAIN.to.map(d=>trainsFor(d.id))),g=all.filter(x=>x.gone).length,l=all.filter(x=>!x.gone&&lateBy(x)>0).length;
+ const bits=[g?g+' to check':'',l?l+' late':'',tr.status?'Southeastern: '+tr.status:''].filter(Boolean);
+ return bits.length?[bits.join(', '),'late']:all.length?['No delays reported','']:['No direct trains listed','late'];
+}
 function drawTrains(){
- const el=$('#trains');if(S.tab!=='dash'){el.innerHTML='';return}
- const l=trainsNow().slice(0,2),old=tr.at&&Date.now()-tr.at>3*6e4;
- el.innerHTML=`<button class="trn" data-act="trains" aria-label="Trains, ${TRAIN.name}">${TRAINI}<span class="to">${TRAIN.name}</span><span class="tos">To<br>Victoria</span>${l.length?l.map(x=>{const d=lateBy(x);return `<span class="t"><b>${x.exp.slice(11)}</b><span${d>0?' class="late"':''}>${[inTxt(x.exp),d>0?d+' min late':''].filter(Boolean).join(', ')}</span></span>`}).join('')+(old?`<span class="asof">as of ${tFmt.format(new Date(tr.at))}</span>`:''):`<span class="t"><span>${tr.failed?'Train times unavailable':tr.at?'No direct trains listed':'Checking trains…'}</span></span>`}</button>`;
+ const el=$('#trains');if(S.tab!=='dash'||!trainTime()){if(el.innerHTML)el.innerHTML='';return}
+ if(Date.now()-tr.tried>(tr.failed?6e4:12e4))loadTrains();
+ const h=trainHead(),ok=trainsOk();
+ el.innerHTML=`<button class="trn" data-act="trains" aria-label="Trains from West Dulwich"><span class="th">${TRAINI}<span>West Dulwich<small class="${h[1]}">${esc(h[0])}</small></span></span>${ok?TRAIN.to.map(d=>{const l=trainsFor(d.id);return `<span class="tg"><span class="to">${d.name}</span>${l.length?l.map(x=>{const n=trainNote(x);return `<span class="t${n?' late':''}"><b>${(x.gone?x.sch:x.exp).slice(11)}</b>${n?`<small>${n}</small>`:''}</span>`}).join(''):'<span class="t"><small>None direct</small></span>'}</span>`}).join(''):''}</button>`;
  if($('#tlines'))$('#tlines').innerHTML=trainLines();
 }
-function trainLines(){const l=trainsNow();
- return (l.length?l.map(x=>{const d=lateBy(x);return `<div class="tline"><b>${x.exp.slice(11)}</b><div>${inTxt(x.exp)||'Later today'}<small>Arrives Victoria ${x.arr.slice(11)}</small></div><span class="${d>0?'late':'hint'}" style="margin:0">${d>0?`${d} min late<br>(was ${x.sch.slice(11)})`:'No delay reported'}</span></div>`}).join(''):`<p class="hint">${tr.failed?"Couldn't reach the live train service. It will try again in a minute.":'No direct trains are listed at the moment.'}</p>`)+(tr.at?`<p class="hint">Updated ${tFmt.format(new Date(tr.at))}. Cancellations may not show here, so check National Rail if services are disrupted. Powered by TfL Open Data.</p>`:'');
+function trainLines(){
+ if(!trainsOk())return `<p class="hint">${tr.failed?"Couldn't reach the live train service. It will try again in a minute.":'Checking trains…'}</p>`;
+ return TRAIN.to.map(d=>{const l=trainsFor(d.id);return `<h3 style="margin:1rem 0 0">To ${d.name}</h3>`+(l.length?l.map(x=>{const n=lateBy(x);return `<div class="tline"><b>${(x.gone?x.sch:x.exp).slice(11)}</b><div>${inTxt(x.exp)}<small>Arrives ${x.arr.slice(11)}</small></div><span class="${x.gone||n>0?'late':'hint'}" style="margin:0">${x.gone?'Not in the live list,<br>may be cancelled':n>0?`${n} min late<br>(was ${x.sch.slice(11)})`:'No delay reported'}</span></div>`}).join(''):`<p class="hint">No direct trains listed${d.name==='Blackfriars'?'. You can usually change at Herne Hill':''}.</p>`)}).join('')
+ +`<p class="hint">${tr.status?'Southeastern: '+esc(tr.status)+'. ':''}Updated ${tFmt.format(new Date(tr.at))}. Cancellations may not always show here. Powered by TfL Open Data.</p>`;
 }
-function trainModal(){openModal(`<h2>${TRAIN.name}</h2><div id="tlines">${trainLines()}</div><div class="mact"><button type="button" class="btn pri" data-act="close">Close</button></div>`);loadTrains()}
+function trainModal(){openModal(`<h2>Trains from West Dulwich</h2><div id="tlines">${trainLines()}</div><div class="mact"><a class="btn" href="https://www.nationalrail.co.uk/live-trains/departures/west-dulwich/" target="_blank" rel="noopener">National Rail</a><button type="button" class="btn pri" data-act="close">Close</button></div>`)}
 
 /* ---------- notes board ---------- */
 function notesBlock(){
@@ -1380,7 +1408,7 @@ function render(){keepTyping(drawAll)}
 function drawAll(){
  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.id===S.tab;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false')});
  const n=S.log.filter(l=>!l.done&&l.status!=='declined').length,b=$('#badge');b.textContent=n;b.hidden=!n;
- renderStrip();drawTrains();if(S.tab==='dash'&&Date.now()-tr.at>6e4&&!tr.failed)loadTrains();
+ renderStrip();drawTrains();
  ['dash','meals','lists','shop','settings'].forEach(v=>{$('#v-'+v).hidden=v!==S.tab});
  {const t=todayKey(),n2=S.todos.filter(x=>!x.done&&x.due&&x.due<=t).length,b2=$('#badge2');b2.textContent=n2;b2.hidden=!n2;}
  if(S.tab==='dash')renderDash();else if(S.tab==='meals')renderMeals();else if(S.tab==='lists')drawLists();else if(S.tab==='shop')renderShop();else renderSettings();
@@ -1523,7 +1551,7 @@ function idleCheck(){
 setInterval(idleCheck,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pin&&(S.tab==='settings'||$('#feeds')))idleCheck()});
 
-const APP_VERSION='2026-12-22.5';
+const APP_VERSION='2026-12-22.6';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
@@ -1534,7 +1562,7 @@ setInterval(checkUpdate,30*60e3);setTimeout(checkUpdate,3000);
 tick();setInterval(tick,5000);
 if(S.pin&&S.tab==='settings')S.tab='dash';
 renderStrip();setInterval(timerTick,1000);setInterval(renderStrip,60e3);
-setInterval(loadTrains,60e3);setInterval(drawTrains,10e3);document.addEventListener('visibilitychange',loadTrains);
+setInterval(drawTrains,10e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTrains()});
 setCloud();
 if(location.hash.startsWith('#join=')){
  let j=null;try{j=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))))}catch(e){}
