@@ -247,7 +247,7 @@ input.err{border-color:#C4473A}
 .wgrid{display:grid;grid-template-columns:repeat(7,minmax(8.6rem,1fr));gap:.6rem;overflow-x:auto;min-height:100%;align-items:stretch}
 .wcol{display:flex;flex-direction:column;gap:.45rem;background:var(--bg);border-radius:16px;padding:.55rem;min-height:100%}
 .wcol.today{background:color-mix(in srgb,var(--ink) 7%,var(--bg));box-shadow:inset 0 0 0 2px var(--ink)}
-.wh{display:flex;align-items:baseline;gap:.4rem;padding:.2rem .3rem .3rem}
+.wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem;padding:.2rem .3rem .3rem}
 .wh b{font-size:1.15rem;font-weight:900}.wh span{color:var(--mute);font-weight:800;font-size:.9rem}
 .wcol.today .wh b{background:var(--ink);color:var(--bg);padding:.05rem .6rem;border-radius:999px}
 .wlist{display:flex;flex-direction:column;gap:.4rem;flex:1}
@@ -266,7 +266,7 @@ input.err{border-color:#C4473A}
 .ev.todo{background:var(--card);border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line));border-left:.45rem solid var(--c)}
 .tdo{display:flex!important;align-items:center;gap:.45rem}
 .tdo small{display:inline!important;font-size:.85rem!important;color:var(--deep)!important}
-.tdo small.over,.wtodo b{color:#B3392B!important}
+.tdo small.over,.wtodo b.over{color:#B3392B!important}
 .circ{display:inline-block;width:1.25rem;height:1.25rem;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--mute) 60%,var(--line));flex:none;vertical-align:-.2rem;margin-right:.3rem}
 .wtodo{border:2px dashed var(--line);border-left:.35rem solid var(--c)}
 .wtodo b{display:flex;align-items:center}
@@ -312,6 +312,7 @@ input.err{border-color:#C4473A}
 .row .sub{display:block;font-size:.85rem;color:var(--mute);font-weight:700}
 .cake{width:1.6rem;height:1.6rem}
 .feedcopy{width:100%;margin:.6rem 0;padding:.7rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);font:600 .85rem/1.5 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto;user-select:text;-webkit-user-select:text}
+.ni,.ts,.psec{display:none}
 #toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:1rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.1rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;box-shadow:var(--sh)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
@@ -354,6 +355,36 @@ input.err{border-color:#C4473A}
  .two,.addrow{grid-template-columns:minmax(0,1fr)}
  .mrow{grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem}.md,.mt{grid-column:1/-1}
  .sgrid{columns:1}
+ /* phone: compact header, tab bar at the bottom, one dashboard section at a time */
+ header{grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.7rem 1rem .6rem}
+ .clock b{font-size:2.3rem}.clock span{font-size:.86rem;line-height:1.25}.cloudst{font-size:.75rem}
+ #wx{gap:.5rem}#wx svg{width:2.6rem;height:2.6rem}#wx .wl{display:none}#wx .wt{font-size:1.45rem}#wx .wc{font-size:.8rem;max-width:8.5rem}
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:0;gap:0;padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom));border-top:2px solid var(--line);box-shadow:none;overflow:visible}
+ .tab,.tab.tmr{position:relative;flex:1 1 0;min-height:3.5rem;padding:0;flex-direction:column;justify-content:center;gap:.1rem;font-size:.78rem;border-radius:14px}
+ .tab.on{background:var(--bg);color:var(--ink)}
+ .tl{display:none}.ts{display:block}.ni,.tab.tmr svg{display:block;width:1.55rem;height:1.55rem}
+ .tab.tmr::after{content:"Timer"}
+ .tab .badge{position:absolute;top:.1rem;left:54%;min-width:1.25rem;height:1.25rem;font-size:.72rem;padding:0 .3rem}
+ main{padding-bottom:6rem}#toast{bottom:6.2rem;width:max-content;max-width:calc(100% - 2rem);text-align:center}
+ .strip{flex-wrap:nowrap;overflow-x:auto;padding:0 1rem .7rem}.schip{flex:none}
+ .psec{display:flex;gap:.25rem;background:var(--card);border-radius:999px;padding:.25rem;box-shadow:var(--sh)}
+ .psec button{flex:1;min-height:max(44px,2.9rem);border:0;border-radius:999px;background:none;font-weight:800;color:var(--mute)}
+ .psec button.on{background:var(--ink);color:var(--bg)}.psec span{font-variant-numeric:tabular-nums;opacity:.75}
+ .dash{gap:.8rem}
+ #v-dash>.panel{display:none}
+ #v-dash[data-psec=cal]:not(.week)>.calp,#v-dash[data-psec=cal].week>.weekp,#v-dash[data-psec=chores]>.chorep,#v-dash[data-psec=todo]>.chorep{display:flex}
+ #v-dash[data-psec=chores] .kidtodo,#v-dash[data-psec=todo] .kid,#v-dash[data-psec=todo] .kids>.none,#v-dash[data-psec=todo] .chorep>.ph{display:none}
+ #v-dash[data-psec=todo] .kids{padding-top:1rem}#v-dash[data-psec=todo] .notes{order:2}
+ .calp>.ph h2,.chorep>.ph h2,.calp>.ph [data-act=sync]{display:none}
+ .dash .ph{padding:.9rem 1rem .7rem;gap:.5rem}.dash .pb{padding:0 1rem 1rem}
+ .calp .filters{order:3;width:100%}.weekp h2{order:2;font-size:1.25rem;flex:1}.weekp .ph>.btn.sm{order:3;padding:0 .8rem}.weekp .filters{order:4;width:100%}.weekp .sp{order:0}.weekp .btn.pri{order:1}
+ .weekp .ph::after{content:"";order:1;width:100%}
+ .fchip{padding:0 .8rem}
+ .calp>.ph .sp,.weekp>.ph .sp{display:none}.dash .ph [data-act=quick]{padding:0 .9rem;margin-left:auto}
+ .wgrid{grid-template-columns:repeat(7,11rem)}
+ .kids.solo .cl{grid-template-columns:minmax(0,1fr)}.kid{padding:.8rem}
+ .chorep>.ph .sp{display:none}.chorep>.ph .btn{flex:1;padding:0 .6rem}
+ .sheet{padding:1.2rem}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.two>label:first-child{grid-column:1/-1}
 }
 @supports not (color:color-mix(in srgb,red 50%,blue)){
 .m-mum{--tint:#E9EFEA;--deep:#597158}.m-dad{--tint:#E6EBEF;--deep:#4B5E70}.m-c1{--tint:#F6E8E2;--deep:#935235}.m-c2{--tint:#F8F1DF;--deep:#9D7A27}.m-c3{--tint:#EEE6F0;--deep:#6E4A73}.m-c4{--tint:#E0F0EF;--deep:#2E7670}.m-all{--tint:#F0EEEB;--deep:#766B5F}.m-both{--tint:#F0EEEB;--deep:#766B5F}:focus-visible{outline:3px solid #8A837B}.btn.danger{border-color:#E2B5AF}.box{border:3px solid #C9C2B8}.bar{background:#EFE9E0}
@@ -368,24 +399,27 @@ input.err{border-color:#C4473A}
   <div class="clock"><b id="clock">--:--</b><span id="date"></span><small id="cloud" class="cloudst" hidden></small></div>
   <div id="wx" aria-live="polite"></div>
   <nav class="tabs" aria-label="Sections">
-    <button class="tab" data-act="tab" data-id="dash">Family Dashboard</button>
-    <button class="tab" data-act="tab" data-id="meals">Meal Planner</button>
-    <button class="tab" data-act="tab" data-id="lists">Lists <span id="badge2" class="badge" hidden></span></button>
-    <button class="tab" data-act="tab" data-id="shop">Reward Shop <span id="badge" class="badge" hidden></span></button>
-    <button class="tab" data-act="tab" data-id="settings">Settings</button>
+    <button class="tab" data-act="tab" data-id="dash"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Family Dashboard</span><span class="ts">Home</span></button>
+    <button class="tab" data-act="tab" data-id="meals"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v6a2 2 0 0 0 4 0V3M9 3v18M17 21V3c-2.2 1-3.5 3.8-3.5 7.5V13H17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Meal Planner</span><span class="ts">Meals</span></button>
+    <button class="tab" data-act="tab" data-id="lists"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Lists</span><span class="ts">Lists</span> <span id="badge2" class="badge" hidden></span></button>
+    <button class="tab" data-act="tab" data-id="shop"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.8l-5.5 2.9 1.2-6.1-4.5-4.2 6.1-.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Reward Shop</span><span class="ts">Rewards</span> <span id="badge" class="badge" hidden></span></button>
+    <button class="tab" data-act="tab" data-id="settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Settings</span><span class="ts">Settings</span></button>
     <button class="tab tmr" data-act="timers" aria-label="Kitchen timers" title="Kitchen timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V9M9 2h6M19 6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </nav>
 </header>
 <div id="strip" class="strip" hidden></div>
 <main>
   <div id="v-dash" class="view dash">
-    <section class="panel">
+    <div class="psec" role="group" aria-label="Show">
+      <button data-act="psec" data-id="cal">Calendar</button><button data-act="psec" data-id="chores">Chores <span id="pc"></span></button><button data-act="psec" data-id="todo">To-do <span id="pt"></span></button>
+    </div>
+    <section class="panel calp">
       <div class="ph"><h2>Next 7 days</h2><div class="seg" role="group" aria-label="Calendar view"><button class="on" data-act="calview" data-id="list">List</button><button data-act="calview" data-id="week">Week</button></div><div id="filters" class="filters"></div><span class="sp"></span>
         <button class="btn" data-act="sync">Sync settings</button>
         <button class="btn pri" data-act="quick">+ Quick Add Event</button></div>
       <div class="pb" id="calBody"></div>
     </section>
-    <section class="panel">
+    <section class="panel chorep">
       <div class="ph"><h2>Star chores</h2><span class="sp"></span>
         <button class="btn" data-act="reset">Reset Daily Chores</button>
         <button class="btn pri" data-act="addchore">+ Add Chore</button></div>
@@ -571,7 +605,7 @@ function renderWeek(){
  const a=lab(days[0]),z=lab(days[6]);
  const col=k=>{const i=dayDiff(t,k),L=lab(k),evs=eventsOn(k),ml=S.meals[k],c=ml&&ml.cook&&ml.cook!=='all'?mem(ml.cook):null;
   const card=e=>{const m=mem(e.member);return `<button class="wev m-${m.id}" data-act="ev" data-id="${esc(e.id)}" data-date="${e.date}" data-src="${e.src}"><b>${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):e.till?'Until '+esc(e.till):'All day'}${e.part?' · '+esc(e.part):''}</b><span>${esc(e.title)}</span><small>${esc(m.name)}${e.src==='sync'&&feedName(e.feed)?' – '+esc(feedName(e.feed)):''}${e.notes?' · Notes':''}</small></button>`};
-  return `<div class="wcol${i===0?' today':''}"><div class="wh"><b>${i===0?'Today':i===1?'Tomorrow':L.short}</b><span>${L.dm}</span></div><div class="wlist">${todosOn(k).map(x=>{const m=x.who&&x.who!=='all'?mem(x.who):null;return `<button class="wev wtodo m-${m?m.id:'all'}" data-act="todotick" data-id="${x.id}"><b><i class="circ"></i>${x.due<t?'Overdue':'To do'}</b><span>${esc(x.text)}</span>${m?`<small>${esc(m.name)}</small>`:''}</button>`}).join('')}${evs.map(card).join('')||(todosOn(k).length?'':'<p class="wnone">Free</p>')}</div>
+  return `<div class="wcol${i===0?' today':''}"><div class="wh"><b>${i===0?'Today':i===1?'Tomorrow':L.short}</b><span>${L.dm}</span></div><div class="wlist">${todosOn(k).map(x=>{const m=x.who&&x.who!=='all'?mem(x.who):null;return `<button class="wev wtodo m-${m?m.id:'all'}" data-act="todotick" data-id="${x.id}"><b${x.due<t?' class="over"':''}><i class="circ"></i>${x.due<t?'Overdue':'To do'}</b><span>${esc(x.text)}</span>${m?`<small>${esc(m.name)}</small>`:''}</button>`}).join('')}${evs.map(card).join('')||(todosOn(k).length?'':'<p class="wnone">Free</p>')}</div>
   <button class="wmeal${ml&&ml.title?'':' empty'} m-${c?c.id:'all'}" data-act="meal" data-date="${k}">${FORK}<span>${ml&&ml.title?esc(ml.title):'Plan dinner'}</span></button></div>`};
  $('#weekPanel').innerHTML=`<div class="ph"><h2>${a.dm} – ${z.dm}</h2><div class="seg" role="group" aria-label="Calendar view"><button data-act="calview" data-id="list">List</button><button class="on" data-act="calview" data-id="week">Week</button></div>
  <button class="btn sm" data-act="weekgo" data-n="-1"${off?'':' disabled'} aria-label="Previous week">◀</button>${off?'<button class="btn sm" data-act="weekgo" data-n="0">This week</button>':''}<button class="btn sm" data-act="weekgo" data-n="1"${off<3?'':' disabled'} aria-label="Next week">▶</button>
@@ -580,7 +614,9 @@ function renderWeek(){
 }
 function renderDash(){
  const wk=S.calView==='week';$('#v-dash').classList.toggle('week',wk);
- if(wk){renderWeek();return}
+ if(wk)renderWeek();
+ {const ps=S.psec||'cal';$('#v-dash').dataset.psec=ps;document.querySelectorAll('.psec button').forEach(b=>{const on=b.dataset.id===ps;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const mine=S.chores.filter(c=>kids().includes(c.child)),left=mine.filter(c=>!S.done[c.id]).length,td=S.todos.filter(x=>!x.done).length;$('#pc').textContent=left||'';$('#pt').textContent=td||''}
  $('#filters').innerHTML=S.members.map(m=>`<button class="fchip m-${m.id}${S.filter===m.id?' on':''}" data-act="filter" data-id="${m.id}" aria-pressed="${S.filter===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join('');
  const cb=$('#calBody'),st=cb.scrollTop,t=todayKey();let h='';
  for(let i=0;i<7;i++){
@@ -804,27 +840,32 @@ const chipVal=(f,g)=>(f.querySelector(`[data-group="${g}"] .chip.on`)||{dataset:
 const actions=(ok)=>`<div class="mact"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri">${ok}</button></div>`;
 function need(inp){const v=inp.value.trim();if(!v){inp.classList.add('err');inp.focus();toast('Please give it a name');}return v}
 
-function quickAdd(){
- const t=todayKey(),h=Math.min(23,+tFmt.format(new Date()).slice(0,2)+1);
+// Add an event, or edit one of the family's own (old = the saved event, date = the day that was tapped)
+function quickAdd(old,src,on){
+ const t=todayKey(),h=Math.min(23,+tFmt.format(new Date()).slice(0,2)+1),rec=src==='rec',d0=old?on:t;
  const days=[0,1,2,3,4,5,6].map(i=>{const k=addDays(t,i);return[k,i===0?'Today':i===1?'Tomorrow':lab(k).short+' '+lab(k).dm]});
- openModal(`<h2>Add an event</h2>
- <label>What's happening?<input name="title" maxlength="60" placeholder="e.g. Swimming lesson" autocomplete="off"></label>
- <div class="fl">When?</div><div class="chips">${days.map(([k,l],i)=>`<button type="button" class="chip${i?'':' on'}" data-act="setdate" data-v="${k}">${esc(l)}</button>`).join('')}</div>
- <div class="two"><label>Date<input type="date" name="date" value="${t}" min="${t}"></label><label>Starts<input type="time" name="time" value="${String(h).padStart(2,'0')}:00"></label><label>Ends (optional)<input type="time" name="end"></label></div>
- <label>Where (optional)<input name="loc" maxlength="120" placeholder="e.g. Dulwich Park" autocomplete="off"></label>
- <label>Notes (optional)<input name="notes" maxlength="500" placeholder="e.g. Bring shin pads" autocomplete="off"></label>
- <label class="row tog"><span class="grow">All day</span><input type="checkbox" name="allday"></label>
- <div class="fl" style="margin-top:1rem">Who's it for?</div>${chips('member',[...S.members.map(m=>[m.id,m.name]),['all','Everyone']],'all')}
- <label class="row tog" style="margin-bottom:.5rem"><span class="grow">Repeat every week</span><input type="checkbox" name="weekly"></label>
- ${actions('Add to calendar')}`,f=>{
+ const v=k=>old?esc(old[k]||''):'';
+ openModal(`<h2>${old?rec?'Edit weekly event':'Edit event':'Add an event'}</h2>
+ <label>What's happening?<input name="title" maxlength="60" value="${v('title')}" placeholder="e.g. Swimming lesson" autocomplete="off"></label>
+ <div class="fl">When?</div><div class="chips">${days.map(([k,l])=>`<button type="button" class="chip${k===d0?' on':''}" data-act="setdate" data-v="${k}">${esc(l)}</button>`).join('')}</div>
+ <div class="two"><label>Date<input type="date" name="date" value="${d0}" min="${d0<t?d0:t}"></label><label>Starts<input type="time" name="time" value="${old&&old.time?esc(old.time):String(h).padStart(2,'0')+':00'}"></label><label>Ends (optional)<input type="time" name="end" value="${v('end')}"></label></div>
+ <label>Where (optional)<input name="loc" maxlength="120" value="${v('loc')}" placeholder="e.g. Dulwich Park" autocomplete="off"></label>
+ <label>Notes (optional)<input name="notes" maxlength="500" value="${v('notes')}" placeholder="e.g. Bring shin pads" autocomplete="off"></label>
+ <label class="row tog"><span class="grow">All day</span><input type="checkbox" name="allday"${old&&!old.time?' checked':''}></label>
+ <div class="fl" style="margin-top:1rem">Who's it for?</div>${chips('member',[...S.members.map(m=>[m.id,m.name]),['all','Everyone']],old?old.member:'all')}
+ <label class="row tog" style="margin-bottom:.5rem"><span class="grow">Repeat every week</span><input type="checkbox" name="weekly"${rec?' checked':''}></label>
+ ${rec?'<p class="hint">Changes apply to every week. If you change the date, the new day starts from the date you pick.</p>':''}
+ ${actions(old?'Save changes':'Add to calendar')}`,f=>{
   const E=f.elements,title=need(E.title);if(!title)return false;
   const all=E.allday.checked,time=all?'':E.time.value,end0=all?'':E.end.value,end=end0&&(!time||end0>time)?end0:'';
-  const date=E.date.value||todayKey(),member=chipVal(f,'member')||'all';
-  const loc=E.loc.value.trim(),notes=E.notes.value.trim();
-  if(E.weekly.checked)S.recurring.push({id:uid(),title,dow:dowOf(date),time,end,member,from:date,loc,notes});
-  else S.events.push({id:uid(),title,date,time,end,member,loc,notes});
+  if(end0&&!end){E.end.classList.add('err');toast('The end needs to be after the start');return false}
+  const date=E.date.value||d0,member=chipVal(f,'member')||'all',weekly=E.weekly.checked;
+  const ev={id:old?old.id:uid(),title,time,end,member,loc:E.loc.value.trim(),notes:E.notes.value.trim()};
+  if(weekly){ev.dow=dowOf(date);ev.from=rec&&date===d0?old.from:date;if(ev.from===undefined)delete ev.from}else ev.date=date;
+  if(old&&weekly===rec){const list=rec?S.recurring:S.events,i=list.findIndex(x=>x.id===old.id);if(i>=0)list[i]=ev;else list.push(ev)}
+  else{if(old){S.events=S.events.filter(x=>x.id!==old.id);S.recurring=S.recurring.filter(x=>x.id!==old.id);delete S.skips[old.id];ev.id=uid()}(weekly?S.recurring:S.events).push(ev)}
   if(S.filter&&member!==S.filter&&member!=='all')S.filter=null;
-  save();render();toast('Added to the calendar');
+  save();render();toast(old?'Changes saved':'Added to the calendar');
  });
 }
 function evModal(id,date,src){
@@ -833,7 +874,7 @@ function evModal(id,date,src){
  const m=mem(e.member),L=lab(date);
  openModal(`<div class="evh m-${m.id}"><span class="dot lg"></span><div><h2>${esc(e.title)}</h2><p>${L.dow} ${L.dm} · ${e.time?esc(e.time)+(e.end?'–'+esc(e.end):''):e.till?'Until '+esc(e.till):'All day'}${e.part?' · '+esc(e.part):''}</p><p>${esc(m.name)}${src==='rec'?' · every '+DAYS[dowOf(date)]:src==='sync'?(feedName(e.feed)?' – '+esc(feedName(e.feed))+' calendar':' · from a synced calendar'):''}</p></div></div>
  ${e.loc?`<div class="evinfo"><b>Where</b><span>${esc(e.loc)}</span></div>`:''}${e.notes?`<div class="evinfo"><b>Notes</b><div class="evnotes">${esc(e.notes)}</div></div>`:''}
- <div class="mact">${src==='one'?`<button type="button" class="btn danger" data-act="delev" data-id="${esc(id)}">Delete event</button>`:src==='rec'?`<button type="button" class="btn" data-act="skipev" data-id="${esc(id)}" data-date="${date}">Skip this one</button><button type="button" class="btn danger" data-act="delrec" data-id="${esc(id)}">Delete every week</button>`:'<span class="hint grow">Change synced events in the original calendar.</span>'}<button type="button" class="btn pri" data-act="close">Close</button></div>`);
+ <div class="mact">${src!=='sync'?`<button type="button" class="btn" data-act="editev" data-id="${esc(id)}" data-date="${date}" data-src="${src}">Edit</button>`:''}${src==='one'?`<button type="button" class="btn danger" data-act="delev" data-id="${esc(id)}">Delete event</button>`:src==='rec'?`<button type="button" class="btn" data-act="skipev" data-id="${esc(id)}" data-date="${date}">Skip this one</button><button type="button" class="btn danger" data-act="delrec" data-id="${esc(id)}">Delete every week</button>`:'<span class="hint grow">Change synced events in the original calendar.</span>'}<button type="button" class="btn pri" data-act="close">Close</button></div>`);
 }
 function addChoreModal(){
  const K=kids();if(!K.length){toast('Add a child in Settings first');return}
@@ -1295,7 +1336,7 @@ document.addEventListener('click',e=>{
  if(e.target===$('#modal')){closeModal();return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  switch(a){
-  case 'tab':if(id==='settings'&&S.tab!=='settings'){gate(()=>{S.tab='settings';save();render()});break}S.tab=id;save();render();break;
+  case 'tab':if(id==='settings'&&S.tab!=='settings'){gate(()=>{S.tab='settings';save();render()});break}if(S.tab!==id)scrollTo(0,0);S.tab=id;save();render();break;
   case 'chore':toggleChore(id,b);break;
   case 'filter':S.filter=S.filter===id?null:id;save();render();break;
   case 'ev':evModal(id,b.dataset.date,b.dataset.src);break;
@@ -1307,6 +1348,7 @@ document.addEventListener('click',e=>{
   case 'chip':b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));{const g=b.parentNode.dataset.group;if(g==='twho')tWho=b.dataset.v;if(g==='twhen')tWhen=b.dataset.v}break;
   case 'setdate':{const f=$('#mf');f.elements.date.value=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
   case 'close':closeModal();break;
+  case 'editev':{const sr=b.dataset.src,e0=(sr==='rec'?S.recurring:S.events).find(x=>x.id===id);if(e0)quickAdd(e0,sr,b.dataset.date);break}
   case 'delev':S.events=S.events.filter(x=>x.id!==id);done('Event deleted');break;
   case 'skipev':(S.skips[id]=S.skips[id]||[]).push(b.dataset.date);done('Skipped this one');break;
   case 'delrec':S.recurring=S.recurring.filter(x=>x.id!==id);delete S.skips[id];done('Weekly event removed');break;
@@ -1357,6 +1399,7 @@ document.addEventListener('click',e=>{
   case 'cloudoff':confirmModal('Disconnect this device?','This device keeps its current data but stops syncing. The family copy in the cloud is not affected.','Disconnect',()=>{C={};saveC();setCloud();render();toast('Cloud sync off on this device')});break;
   case 'meal':mealModal(b.dataset.date);break;
   case 'shoptick':{const i=S.shop.find(x=>x.id===id);if(!i)break;i.done=!i.done;i.at=Date.now();if(i.done){const k=i.text.toLowerCase();S.shopHist[k]=(S.shopHist[k]||0)+1}save();renderLists();break}
+  case 'psec':S.psec=id;save();render();scrollTo(0,0);break;
   case 'calview':S.calView=id;save();renderDash();break;
   case 'weekgo':S.weekOff=+b.dataset.n===0?0:Math.max(0,Math.min(3,(S.weekOff||0)+(+b.dataset.n)));save();renderDash();break;
   case 'listsel':S.listSel=id;save();renderLists();break;
@@ -1395,6 +1438,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{if(e.target.classList.contains('err'))e.target.classList.remove('err')});
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.name==='date'&&t.closest('#mf'))document.querySelectorAll('#mf [data-act=setdate]').forEach(c=>c.classList.toggle('on',c.dataset.v===t.value));
  if(t.dataset.name){const m=S.members.find(x=>x.id===t.dataset.name);if(m){m.name=t.value.trim()||m.name;save();render()}}
  else if(t.dataset.cost){const r=S.rewards.find(x=>x.id===t.dataset.cost);if(r){r.cost=Math.max(1,Math.min(999,parseInt(t.value)||r.cost));save();render()}}
  else if(t.dataset.set==='idle'){S.idle=t.checked;save()}
@@ -1420,7 +1464,7 @@ function idleCheck(){
 setInterval(idleCheck,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pin&&(S.tab==='settings'||$('#feeds')))idleCheck()});
 
-const APP_VERSION='2026-12-22.1';
+const APP_VERSION='2026-12-22.2';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
