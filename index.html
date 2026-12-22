@@ -279,7 +279,13 @@ input.err{border-color:#C4473A}
 .kids.solo .balbox{flex-direction:row;align-items:center}
 :root[data-night]{color-scheme:dark;--bg:#12100E;--card:#1C1916;--ink:#D8D0C5;--mute:#8E857A;--line:#2C2824}
 .tab.tmr{padding:0 1rem}.tab.tmr svg{width:1.6rem;height:1.6rem}
-.strip{display:flex;gap:.6rem;flex-wrap:wrap;padding:0 2rem .9rem}
+.under{display:flex;flex-wrap:wrap;gap:.6rem;padding:0 2rem .9rem}.under:not(:has(#trains>*)):has(#strip[hidden]){padding:0}
+.strip{display:flex;gap:.6rem;flex-wrap:wrap}
+.trn{display:flex;align-items:center;gap:1rem;min-height:max(44px,2.8rem);padding:0 1.1rem;border:0;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800;text-align:left}
+.trn>svg{width:1.5rem;height:1.5rem;color:#5A7896;flex:none}.trn .to,.trn .asof{color:var(--mute)}.trn .tos{display:none}
+.trn .t{display:inline-flex;align-items:baseline;gap:.4rem;white-space:nowrap;font-variant-numeric:tabular-nums}.trn .t+.t{padding-left:1rem;border-left:2px solid var(--line)}
+.trn .t b{font-size:1.25rem;font-weight:900}.trn .t span{color:var(--mute)}.late{color:#B3392B!important}:root[data-night] .late{color:#E58B7E!important}
+.tline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.8rem 0;border-bottom:2px solid var(--line);font-weight:800}.tline b{font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums}.tline small{display:block;color:var(--mute);font-size:.95rem}
 .schip{display:inline-flex;align-items:center;gap:.5rem;min-height:max(44px,2.8rem);padding:0 .5rem 0 1rem;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800}
 .schip b{font-weight:900;color:var(--mute)}.schip svg{width:1.4rem;height:1.4rem}
 .schip.cd,.schip.bday{padding-right:1rem}.schip.now{background:var(--ink);color:var(--bg)}.schip.now b{color:var(--bg)}
@@ -369,7 +375,8 @@ input.err{border-color:#C4473A}
  .tab.tmr::after{content:"Timer"}
  .tab .badge{position:absolute;top:.1rem;left:54%;min-width:1.25rem;height:1.25rem;font-size:.72rem;padding:0 .3rem}
  main{padding-bottom:6rem}#toast{bottom:6.2rem;width:max-content;max-width:calc(100% - 2rem);text-align:center}
- .strip{flex-wrap:nowrap;overflow-x:auto;padding:0 1rem .7rem}.schip{flex:none}
+ .under{flex-direction:column;flex-wrap:nowrap;gap:.5rem;padding:0 1rem .7rem}.strip{flex-wrap:nowrap;overflow-x:auto}.schip{flex:none}
+ .trn{width:100%;gap:.6rem;padding:0 .8rem;border-radius:18px}.trn{padding:.45rem .8rem}.trn .to{display:none}.trn .tos{display:block;color:var(--mute);font-size:.8rem;line-height:1.2}.trn .t{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;font-size:.8rem;white-space:normal;line-height:1.25}.trn .t+.t{padding-left:.6rem}.trn .asof{font-size:.75rem}
  .psec{display:flex;gap:.25rem;background:var(--card);border-radius:999px;padding:.25rem;box-shadow:var(--sh)}
  .psec button{flex:1;min-height:max(44px,2.9rem);border:0;border-radius:999px;background:none;font-weight:800;color:var(--mute)}
  .psec button.on{background:var(--ink);color:var(--bg)}.psec span{font-variant-numeric:tabular-nums;opacity:.75}
@@ -410,7 +417,7 @@ input.err{border-color:#C4473A}
     <button class="tab tmr" data-act="timers" aria-label="Kitchen timers" title="Kitchen timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V9M9 2h6M19 6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </nav>
 </header>
-<div id="strip" class="strip" hidden></div>
+<div class="under"><div id="trains"></div><div id="strip" class="strip" hidden></div></div>
 <main>
   <div id="v-dash" class="view dash">
     <div class="psec" role="group" aria-label="Show">
@@ -1248,6 +1255,38 @@ function renderStrip(){
  const el=$('#strip');el.hidden=!items.length;el.innerHTML=items.join('');
 }
 
+/* ---------- trains: West Dulwich to Victoria (TfL open data, no key needed) ---------- */
+const TRAIN={from:'1001326',to:'1000248',name:'West Dulwich to Victoria'};
+const TRAINI=SV('<rect x="5" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11h14M8.5 17l-2 4M15.5 17l2 4M9 14h.01M15 14h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>');
+let tr={at:0,list:[],busy:false,failed:false};
+const wall=()=>todayKey()+'T'+tFmt.format(new Date()); // London clock time, the form TfL uses
+const minsTo=t=>Math.round((Date.parse(t+':00Z')-Date.parse(wall()+':00Z'))/6e4);
+const inTxt=t=>{const n=minsTo(t);return n<=0?'due now':n<60?'in '+n+' min':t.slice(0,10)===todayKey()?'':dayDiff(todayKey(),t.slice(0,10))===1?'tomorrow':lab(t.slice(0,10)).short};
+const trainsNow=()=>tr.at&&Date.now()-tr.at<10*6e4?tr.list.filter(x=>x.exp>=wall()):[];
+async function loadTrains(){
+ if(tr.busy||document.hidden||S.tab!=='dash')return;tr.busy=true;
+ try{
+  const r=await fetch(`https://api.tfl.gov.uk/Journey/JourneyResults/${TRAIN.from}/to/${TRAIN.to}?mode=national-rail&useRealTimeLiveArrivals=true`,{cache:'no-store'});
+  if(!r.ok&&r.status!==404)throw 0;const j=r.ok?await r.json():{};
+  const seen=new Set();
+  tr.list=(j.journeys||[]).filter(x=>x.legs.length===1&&x.legs[0].mode.id==='national-rail').map(x=>{const l=x.legs[0],sch=(l.scheduledDepartureTime||l.departureTime).slice(0,16),e=l.departureTime.slice(0,16);return{sch,exp:e>sch?e:sch,arr:l.arrivalTime.slice(0,16)}})
+   .filter(x=>!seen.has(x.sch)&&seen.add(x.sch)).sort((a,b)=>a.exp.localeCompare(b.exp));
+  tr.at=Date.now();tr.failed=false;
+ }catch(e){tr.failed=true}
+ tr.busy=false;drawTrains();
+}
+const lateBy=x=>minsTo(x.exp)-minsTo(x.sch);
+function drawTrains(){
+ const el=$('#trains');if(S.tab!=='dash'){el.innerHTML='';return}
+ const l=trainsNow().slice(0,2),old=tr.at&&Date.now()-tr.at>3*6e4;
+ el.innerHTML=`<button class="trn" data-act="trains" aria-label="Trains, ${TRAIN.name}">${TRAINI}<span class="to">${TRAIN.name}</span><span class="tos">To<br>Victoria</span>${l.length?l.map(x=>{const d=lateBy(x);return `<span class="t"><b>${x.exp.slice(11)}</b><span${d>0?' class="late"':''}>${[inTxt(x.exp),d>0?d+' min late':''].filter(Boolean).join(', ')}</span></span>`}).join('')+(old?`<span class="asof">as of ${tFmt.format(new Date(tr.at))}</span>`:''):`<span class="t"><span>${tr.failed?'Train times unavailable':tr.at?'No direct trains listed':'Checking trains…'}</span></span>`}</button>`;
+ if($('#tlines'))$('#tlines').innerHTML=trainLines();
+}
+function trainLines(){const l=trainsNow();
+ return (l.length?l.map(x=>{const d=lateBy(x);return `<div class="tline"><b>${x.exp.slice(11)}</b><div>${inTxt(x.exp)||'Later today'}<small>Arrives Victoria ${x.arr.slice(11)}</small></div><span class="${d>0?'late':'hint'}" style="margin:0">${d>0?`${d} min late<br>(was ${x.sch.slice(11)})`:'No delay reported'}</span></div>`}).join(''):`<p class="hint">${tr.failed?"Couldn't reach the live train service. It will try again in a minute.":'No direct trains are listed at the moment.'}</p>`)+(tr.at?`<p class="hint">Updated ${tFmt.format(new Date(tr.at))}. Cancellations may not show here, so check National Rail if services are disrupted. Powered by TfL Open Data.</p>`:'');
+}
+function trainModal(){openModal(`<h2>${TRAIN.name}</h2><div id="tlines">${trainLines()}</div><div class="mact"><button type="button" class="btn pri" data-act="close">Close</button></div>`);loadTrains()}
+
 /* ---------- notes board ---------- */
 function notesBlock(){
  return `<div class="kidtodo notes"><div class="kth"><b>Notes</b><span class="sp"></span><button class="btn sm" data-act="noteadd">+ Note</button></div>
@@ -1341,7 +1380,7 @@ function render(){keepTyping(drawAll)}
 function drawAll(){
  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.id===S.tab;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false')});
  const n=S.log.filter(l=>!l.done&&l.status!=='declined').length,b=$('#badge');b.textContent=n;b.hidden=!n;
- renderStrip();
+ renderStrip();drawTrains();if(S.tab==='dash'&&Date.now()-tr.at>6e4&&!tr.failed)loadTrains();
  ['dash','meals','lists','shop','settings'].forEach(v=>{$('#v-'+v).hidden=v!==S.tab});
  {const t=todayKey(),n2=S.todos.filter(x=>!x.done&&x.due&&x.due<=t).length,b2=$('#badge2');b2.textContent=n2;b2.hidden=!n2;}
  if(S.tab==='dash')renderDash();else if(S.tab==='meals')renderMeals();else if(S.tab==='lists')drawLists();else if(S.tab==='shop')renderShop();else renderSettings();
@@ -1381,6 +1420,7 @@ document.addEventListener('click',e=>{
   case 'pinset':pinSetup();break;
   case 'pinoff':confirmModal('Turn off the parent PIN?','Anyone will be able to open Settings, approve rewards and change chores.','Turn off',()=>{S.pin=null;S.pinSalt=null;save();render();toast('PIN turned off')});break;
   case 'timers':timerModal();break;
+  case 'trains':trainModal();break;
   case 'tstart':startTimer(b.dataset.v,+b.dataset.n);closeModal();break;
   case 'tcancel':T=T.filter(x=>x.id!==id);saveT();renderStrip();if(!$('#modal').hidden&&$('#tlist'))$('#tlist').innerHTML=timerList();break;
   case 'talarmoff':stopAlarm();break;
@@ -1483,7 +1523,7 @@ function idleCheck(){
 setInterval(idleCheck,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pin&&(S.tab==='settings'||$('#feeds')))idleCheck()});
 
-const APP_VERSION='2026-12-22.4';
+const APP_VERSION='2026-12-22.5';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
@@ -1494,6 +1534,7 @@ setInterval(checkUpdate,30*60e3);setTimeout(checkUpdate,3000);
 tick();setInterval(tick,5000);
 if(S.pin&&S.tab==='settings')S.tab='dash';
 renderStrip();setInterval(timerTick,1000);setInterval(renderStrip,60e3);
+setInterval(loadTrains,60e3);setInterval(drawTrains,10e3);document.addEventListener('visibilitychange',loadTrains);
 setCloud();
 if(location.hash.startsWith('#join=')){
  let j=null;try{j=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))))}catch(e){}
