@@ -318,7 +318,8 @@ input.err{border-color:#C4473A}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .cf{position:fixed;width:10px;height:13px;border-radius:2px;pointer-events:none;z-index:99}
 
-.calp>.ph [data-act=quick]{order:1}.calp>.ph .filters{order:2}.calp>.ph [data-act=sync]{order:2;margin-left:auto}
+.calp>.ph [data-act=quick],.calp>.ph [data-act=sync]{order:1}.calp>.ph .filters{order:2}
+@media (max-width:1440px){.calp>.ph [data-act=sync]{order:2;margin-left:auto}}
 @media (max-width:1440px){
  header{grid-template-columns:auto minmax(0,1fr) auto;gap:1.5rem}
  #wx{padding-left:1.5rem}
@@ -1482,7 +1483,7 @@ function idleCheck(){
 setInterval(idleCheck,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pin&&(S.tab==='settings'||$('#feeds')))idleCheck()});
 
-const APP_VERSION='2026-12-22.3';
+const APP_VERSION='2026-12-22.4';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
