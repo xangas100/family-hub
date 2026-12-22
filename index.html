@@ -1285,7 +1285,7 @@ async function loadTrains(){
  try{
   const day=todayKey();if(tr.day!==day)tr={...tr,day,at:0,plan:{},live:{},status:''};
   const live={};
-  for(const d of TRAIN.to){if(!tr.plan[d.id])tr.plan[d.id]=await fetchTrains(d.id,false);live[d.id]=await fetchTrains(d.id,true)}
+  await Promise.all([].concat(...TRAIN.to.map(d=>[tr.plan[d.id]||fetchTrains(d.id,false).then(x=>{tr.plan[d.id]=x}),fetchTrains(d.id,true).then(x=>{live[d.id]=x})])));
   tr.live=live;tr.at=Date.now();tr.failed=false;
   try{const l=await tflGet('/Line/southeastern/Status'),b=l[0].lineStatuses.filter(x=>x.statusSeverity!==10)[0];tr.status=b?b.statusSeverityDescription:''}catch(e){tr.status=''}
  }catch(e){tr.failed=true}
@@ -1551,7 +1551,7 @@ function idleCheck(){
 setInterval(idleCheck,15e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pin&&(S.tab==='settings'||$('#feeds')))idleCheck()});
 
-const APP_VERSION='2026-12-22.6';
+const APP_VERSION='2026-12-22.7';
 async function checkUpdate(){
  if(!/^https?:/.test(location.protocol))return;
  try{const h=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=h.match(/APP_VERSION='([^']+)'/);
